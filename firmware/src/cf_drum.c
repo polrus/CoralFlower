@@ -112,6 +112,35 @@ static const dm_rhythm_t DM_RHY[] = {
     {"Dembow", 42, 4, 1, DMK_XCLUB, 0, 95,
      {[DM_K] = "x...x...x...x...", [DM_S] = "...x..x....x..x.", [DM_H] = "x.x.x.x.x.x.x.x."},
      {[DM_K] = 100, [DM_S] = 85, [DM_H] = 35}},
+    /* rc9, the owner's pick "Electronic 4/4 set" (ids 48 .. 53) */
+    {"Dubstep", 48, 4, 2, DMK_XDEEP, 0, 140,
+     {[DM_K] = "x.........x....." "x......x...x....", [DM_S] = "........x......." "........x......x",
+      [DM_C] = "........x......." "........x.......", [DM_H] = "x...x...x...x..." "x...x...x.x.x.xx",
+      [DM_X] = "x..............." "................"},
+     {[DM_K] = 100, [DM_S] = 95, [DM_C] = 60, [DM_H] = 40, [DM_X] = 35}},
+    {"Trap", 49, 4, 2, DMK_808, 0, 140,
+     {[DM_K] = "x......x..x....." "x.x.......x..x..", [DM_C] = "........x......." "........x.......",
+      [DM_S] = "........x......." "........x.....x.", [DM_H] = "x.x.x.x.x.xxx.x." "x.x.xxxxx.x.x.xx",
+      [DM_O] = "..............x." "................"},
+     {[DM_K] = 100, [DM_C] = 85, [DM_S] = 70, [DM_H] = 45, [DM_O] = 40}},
+    {"UKFunky", 50, 4, 2, DMK_XCLUB, 30, 130,
+     {[DM_K] = "x...x...x...x..." "x...x...x...x...", [DM_C] = "....x.......x..." "....x.......x...",
+      [DM_R] = "..x..x....x..x.." "..x..x....x..x.x", [DM_LT] = "...x......x...x." "...x......x.....",
+      [DM_H] = ".xx..xx..xx..xx." ".xx..xx..xx..xx."},
+     {[DM_K] = 100, [DM_C] = 80, [DM_R] = 55, [DM_LT] = 70, [DM_H] = 35}},
+    {"Minimal", 51, 4, 2, DMK_XTECH, 10, 125,
+     {[DM_K] = "x...x...x...x..." "x...x...x...x..x", [DM_C] = "....x.......x..." "....x.......x...",
+      [DM_H] = "..x...x...x...x." "..x...x...x..xx.", [DM_R] = "...x..x....x...." "......x....x..x."},
+     {[DM_K] = 100, [DM_C] = 60, [DM_H] = 40, [DM_R] = 35}},
+    {"Electro", 52, 4, 2, DMK_808, 0, 128,
+     {[DM_K] = "x......x..x....." "x......x..x...x.", [DM_C] = "....x.......x..." "....x.......x...",
+      [DM_H] = "x.x.x.x.x.x.x.x." "x.x.x.x.x.x.xxxx", [DM_B] = "..x.....x.x....." "..x.....x.x....."},
+     {[DM_K] = 100, [DM_C] = 85, [DM_H] = 45, [DM_B] = 40}},
+    {"Afrobeats", 53, 4, 2, DMK_XCLUB, 20, 105,
+     {[DM_K] = "x.....x.x.....x." "x.....x.x.......", [DM_C] = "....x.......x..." "....x.......x...",
+      [DM_R] = "..x..x....x..x.." "..x..x....x..x..", [DM_H] = "x.xxx.xxx.xxx.xx" "x.xxx.xxx.xxx.xx",
+      [DM_LT] = "......x.......x." "......x.....x.x."},
+     {[DM_K] = 95, [DM_C] = 80, [DM_R] = 60, [DM_H] = 35, [DM_LT] = 65}},
     /* (the owner on rc6: "поп рок в конец, не оч он как-то": the last of the 4/4 ones) */
     {"PopRock", 29, 4, 2, DMK_XLIVE, 0, 120,
      {[DM_K] = "x.......x.x....." "x.....x.x.......", [DM_S] = "....x.......x..." "....x.......x...",
@@ -120,7 +149,26 @@ static const dm_rhythm_t DM_RHY[] = {
     /* the other TIME SIGs: modern takes (the owner's pick B for rc4: "3/4 trap-waltz, 6/8 afro-house, 5/4 and 7/4
      * math-rock, 2/4 baile"; rc3's Waltz, Jazz3, March, Polka, Five, Odd5, Blues, Bembe and Seven gone). A 6/8 bar is
      * 6 beats of 8ths: its tempo counts 8ths */
-    /* (3/4 and 6/8: none since rc7, TrapWaltz and AfroHouse cut by the owner: "полная ебанина", "кринж") */
+    /* (3/4 and 6/8: none from rc7, TrapWaltz and AfroHouse cut by the owner: "полная ебанина", "кринж"; rc9's new
+     * ones, the owner's pick "3/4 and 6/8 set", ids 54 .. 57) */
+    /* 3/4: 12 steps (16ths) */
+    {"HipWaltz", 54, 3, 2, DMK_XLOFI, 40, 85,
+     {[DM_K] = "x......x...." "x.....x.....", [DM_S] = "........x..." "........x...",
+      [DM_H] = "x.x.x.x.x.x." "x.x.x.x.x.xx"},
+     {[DM_K] = 100, [DM_S] = 85, [DM_H] = 40}},
+    {"Ballad", 55, 3, 2, DMK_XLIVE, 0, 72,
+     {[DM_K] = "x..........." "x.....x.....", [DM_R] = "....x...x..." "....x...x...",
+      [DM_H] = "x.x.x.x.x.x." "x.x.x.x.x.x.", [DM_X] = "x..........." "............"},
+     {[DM_K] = 90, [DM_R] = 60, [DM_H] = 35, [DM_X] = 35}},
+    /* 6/8: 12 steps (16ths; the tempo counts 8ths) */
+    {"LofiSway", 56, 6, 2, DMK_XLOFI, 0, 180,
+     {[DM_K] = "x.........x." "x.....x.....", [DM_S] = "......x....." "......x.....",
+      [DM_H] = "x.x.x.x.x.x." "x.x.x.x.x.xx"},
+     {[DM_K] = 95, [DM_S] = 80, [DM_H] = 40}},
+    {"AfroBell", 57, 6, 2, DMK_HAND, 0, 220,     /* (the 12/8 bell over two bars: x.x.xx.x.x.x in 8ths) */
+     {[DM_B] = "x...x...x.x." "..x...x...x.", [DM_K] = "x.....x....." "x.....x.....",
+      [DM_MT] = "....x.....x." "....x...x.x.", [DM_LT] = "..x.......x." "..x.....x..."},
+     {[DM_B] = 70, [DM_K] = 90, [DM_MT] = 70, [DM_LT] = 75}},
     /* 2/4: 8 steps */
     {"Tamborzao", 47, 2, 2, DMK_808, 0, 130,
      {[DM_K] = "x..x..x." "x..x..x.", [DM_MT] = ".x...x.." ".x...x.x", [DM_LT] = "..x....x" "..x.....",
@@ -130,10 +178,21 @@ static const dm_rhythm_t DM_RHY[] = {
     {"MathRock", 45, 5, 1, DMK_XLIVE, 0, 140,
      {[DM_K] = "x..x..x...", [DM_S] = "....x...x.", [DM_H] = "x.x.x.x.x.", [DM_X] = "x........."},
      {[DM_K] = 95, [DM_S] = 90, [DM_H] = 45, [DM_X] = 35}},
+    /* rc9, the owner's pick "Odd meters set" (ids 58 .. 60) */
+    {"FiveBreak", 58, 5, 2, DMK_XBREAK, 0, 150,
+     {[DM_K] = "x..x....x." "x.x.....x.", [DM_S] = "..x...x..x" "..x...x...", [DM_H] = "xxxxxxxxxx" "xxxxxxxxxx",
+      [DM_X] = "x........." ".........."},
+     {[DM_K] = 100, [DM_S] = 90, [DM_H] = 35, [DM_X] = 35}},
+    {"FiveLofi", 59, 5, 2, DMK_XLOFI, 40, 85,
+     {[DM_K] = "x....x...." "x...xx....", [DM_S] = "..x...x..." "..x...x..x", [DM_H] = "xxxxxxxxxx" "xxxxxxxxxx"},
+     {[DM_K] = 90, [DM_S] = 75, [DM_H] = 30}},
     /* 7/4: 14 steps (8ths) */
     {"MathRock", 46, 7, 1, DMK_XLIVE, 0, 130,
      {[DM_K] = "x...x...x..x..", [DM_S] = "..x...x...x..x", [DM_H] = "xxxxxxxxxxxxxx", [DM_X] = "x............."},
      {[DM_K] = 95, [DM_S] = 90, [DM_H] = 35, [DM_X] = 35}},
+    {"SevenTech", 60, 7, 1, DMK_XTECH, 0, 130,
+     {[DM_K] = "x.x.x.x.x.x.x.", [DM_C] = "..x...x...x...", [DM_H] = ".x.x.x.x.x.x.x", [DM_R] = ".....x......x."},
+     {[DM_K] = 100, [DM_C] = 75, [DM_H] = 40, [DM_R] = 40}},
 };
 #define DM_N ((uint32_t)(sizeof DM_RHY / sizeof DM_RHY[0]))
 
