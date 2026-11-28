@@ -1699,7 +1699,17 @@ static void sq_resume(void)
 }
 static void sq_home_poll(void)                   /* every frame */
 {
+    static uint8_t was = SCR_HOME;
     uint32_t i;
+    /* HOME opened (its button, SEQ or SAVE back from the SEQUENCER) while a take of the CHORDS, BASS or DRUMS runs: it
+     * ends there, kept as REC would keep it, and the pattern plays on under HOME's live sound. Taking on, PRESETS on
+     * HOME turned the chord sound the take was being written with, its chords too (the owner on rc9: "we agreed that
+     * when you go home independent instrument activates"; picked "HOME ends the take"). A LAYER take goes on: it is
+     * HOME's own (sq_home_layer_rec) */
+    if (cu.scr == SCR_HOME && was != SCR_HOME &&
+        (sqk.on || cf_sn.dm_rin || (cf_sn.sq_rec != 0xFFu && cf_sn.sq_rec != SQ_LAYER)))
+        sq_rec_tap();
+    was = (uint8_t)cu.scr;
     if (sq_live_part() != cfp_cfg.cpart || sq_live_bass() != cfp_cfg.bass_only)
         cf_send_config();                        /* (HOME live or not: the keys move to the part they play) */
     if (sqk.last < SQ_NPAT && !sq_has(sqk.last))  /* (cleared or undone since: another) */
