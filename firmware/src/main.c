@@ -287,7 +287,11 @@ static void fm1_main(void)
         fm1_delay_ms(10);                     /* the pot followed under it */
         master_poll();
     }
-    lcd_fill(0, 0, 240, 240, T_BG);
+#ifdef CR_A_STRIPES
+    if (cr_safe)                              /* (otherwise the splash's picture stays up: the UI's first frame
+                                               * goes on from it with the intro, no black screen between) */
+#endif
+        lcd_fill(0, 0, 240, 240, T_BG);
 
     for (;;) {
         uint32_t m = fm1_ms;

@@ -3,7 +3,7 @@
  * drops in under it on an arch, over the field. Played by main.c while it boots (IRQs still off: a busy-wait clock, the panel by polled DMA). SAFE MODE
  * shows its notice instead. Included after cf_screens.c. */
 
-#define CF_SPLASH_MS 2500u
+#define CF_SPLASH_MS 4500u                       /* (the last 2 s: the landed name sways over the meadow) */
 #include "cf_title.h"                            /* (build/gen: tools/gen_title.py) */
 
 #define CF_TITLE_S 4                             /* screen px a font pixel */
