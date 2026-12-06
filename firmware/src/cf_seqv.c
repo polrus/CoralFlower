@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * CoralFlower: the SEQUENCER screens' pictures (the controls: cf_sequi.c). Included by cf_screens.c after cf_views.c.
  *
- * A garden: a chord step is a bloom in the colour its root gives the plant's blooms, a bass step a tulip, a layer
- * step a star flower, a step that lasts is a runner with leaves to where it ends; a drum hit is a daisy in its drum's colour (the owner, 2026-10-18:
+ * A garden of roses: a chord, bass or layer step a red rose, a step that lasts is a runner with leaves to where it ends; a drum hit a rose in its drum's colour (the owner, 2026-10-18:
  * the drums with flowers too). A bar is a row; the bars that play are held between two stalks (the owner's green
  * side bars), the ones that do not stay dark. Every picture is drawn from the same few sprites. */
 
@@ -27,15 +26,11 @@ static void sq_sprite(int x, int y, const char *const *row, int w, int h, sq_ink
             fb_pset(x + i, y + j, c);
         }
 }
-static const char *const SQ_BLOOM7[7] = {".ab.ba.", "abbabba", "bbbebbb", ".aefea.", "bbbebbb", "abbabba", ".ab.ba."};
-static const char *const SQ_BLOOM5[5] = {".a.a.", "abeba", ".efe.", "abeba", ".a.a."};
-static const char *const SQ_TULIP7[7] = {".a.a.a.", ".ababa.", ".bbbbb.", ".bbbcb.", "..bcc..", "...h...", "...h..."};
-static const char *const SQ_TULIP5[5] = {"a.a.a", "abbba", ".bcb.", "..h..", "..h.."};
-static const char *const SQ_STAR7[7] = {"...a...", "..aba..", ".abeba.", "abefeba", ".abeba.", "..aba..", "...a..."};
-static const char *const SQ_STAR5[5] = {"..a..", ".aba.", "abeba", ".aba.", "..a.."};
-static const char *const SQ_DAISY7[7] = {".a...a.", "..aba..", ".abeba.", "aaefeaa", ".abeba.", "..aba..", ".a...a."};
-static const char *const SQ_DAISY5[5] = {"a.a.a", ".beb.", "aefea", ".beb.", "a.a.a"};
-static const char *const SQ_LOW3[3] = {".b.", "bcb", ".b."};   /* (a low daisy: its colour's darker steps) */
+/* every step a rose (the owner, 2026-11-28, from a picture: a red head on a straight stem, a pair of leaves): red for
+ * CHORDS, BASS and LAYER, a drum's in its drum's colour */
+static const char *const SQ_ROSE7[7] = {"..bbc..", ".bcccd.", ".ccdcd.", "..cdd..", "...h...", "ih.h.hi", ".ihhhi."};
+static const char *const SQ_ROSE5[5] = {".bbc.", "bccdd", ".cdd.", "i.h.i", ".ihi."};
+static const char *const SQ_LOW3[3] = {".b.", "bcd", ".h."};   /* (a low one: another drum than the one picked) */
 
 /* the blooms' colours go round the circle of fifths, as the plant's (flora.c fl_build) */
 static sq_ink_t sq_root_ink(uint32_t pc)
@@ -44,6 +39,11 @@ static sq_ink_t sq_root_ink(uint32_t pc)
     sq_ink_t k;
     k.ramp = R[(pc % 12u) * 7u % 12u % 6u];
     k.eye = k.ramp == FL_R_FIRE ? FL_R_COPPER : FL_R_FIRE;
+    return k;
+}
+static sq_ink_t sq_red_ink(void)
+{
+    sq_ink_t k = {FL_R_ROSE, FL_R_FIRE};
     return k;
 }
 static sq_ink_t sq_lane_ink(uint32_t l)
@@ -66,25 +66,19 @@ static sq_ink_t sq_lane_ink(uint32_t l)
 #define SQG_GND 13                               /* the ground: this far under a row's top */
 
 /* a flower on its stem, for a step w px wide whose middle is cx, in the row whose top is y: what 0 a bloom (a
- * chord), 1 a tulip (a bass note), 2 a daisy (a drum), 3 a star flower (the layer); low: a short one (another drum
+ * chord), 1 a bass note, 2 a drum, 3 the layer: all roses now; low: a short one (another drum
  * than the one picked) */
 static void sq_flower(int cx, int y, int w, int what, sq_ink_t k, int low)
 {
     int gy = y + SQG_GND, big = w >= 11 && !low, top = low ? y + 6 : big ? y + 1 : y + 3, n = big ? 7 : 5, sy;
-    const char *const *spr = what == 3 ? (big ? SQ_STAR7 : SQ_STAR5) : what == 2 ? (big ? SQ_DAISY7 : SQ_DAISY5) :
-                             what ? (big ? SQ_TULIP7 : SQ_TULIP5) :
-                             (big ? SQ_BLOOM7 : SQ_BLOOM5);
-    sy = top + n - (what == 1 ? 2 : 0);          /* (the tulip's own stem is in its sprite) */
+    (void)what;                                  /* (all roses now: the track tells them apart, and the drums' colour) */
+    sy = top + n;
     if (gy > sy)
         fb_rect(cx, sy, 1, gy - sy, sq_shade(FL_R_LIME, 1));
-    if (!low && gy - sy >= 3) {                  /* a leaf on the stem */
-        fb_pset(cx + 1, gy - 2, sq_shade(FL_R_LIME, 1));
-        fb_pset(cx + 2, gy - 3, sq_shade(FL_R_LIME, 0));
-    }
     if (low)
         sq_sprite(cx - 1, top + 1, SQ_LOW3, 3, 3, k);
     else
-        sq_sprite(cx - n / 2, top, spr, n, n, k);
+        sq_sprite(cx - n / 2, top, big ? SQ_ROSE7 : SQ_ROSE5, n, n, k);
 }
 
 /* a step that lasts: a runner along the ground from its flower to its last step, a sprout on every step on the way,
@@ -217,7 +211,7 @@ static void sq_bar_notes(const sq_pat_t *p, uint32_t trk, int rb, int on)
             continue;
         s0 = sq_ev_start(p, v);
         s1 = sq_ev_end(p, v);
-        k = sq_root_ink(sqv_root(e));
+        k = sq_red_ink();
         if (v->bar < (uint32_t)b && s1 > b0) {   /* a step from a bar above runs on into this one */
             uint32_t end = s1 < b1 ? s1 : b1;
             for (i = 0; i < st; i++) {
@@ -420,21 +414,21 @@ static void draw_sq_track(void)
 }
 
 /* ------------------------------------------------------- the tracks --- */
-/* a track's sign, 11 x 11: a flower (CHORDS), a bud (BASS), star flowers (LAYER), daisies (DRUMS) */
+/* a track's sign, 11 x 11: a tall rose (CHORDS), a low one (BASS), two (LAYER), three small ones (DRUMS) */
 static void sq_track_icon(int x, int y, uint32_t trk, sq_ink_t k)
 {
-    static const char *const FLOWER[11] = {"...aba.....", "..abeba....", "...aba.....", "....h......", "....h..gg..",
-                                           "....hhgg...", "..gghh.....", "...gh......", "....h......", "....h......",
-                                           "....i......"};
-    static const char *const BUD[11] = {"....a......", "...aab.....", "..aabbc....", "..abbcc....", "...bcc.....",
-                                        "....h......", "....h.gg...", "....hgg....", "..ggh......", "...gh......",
-                                        "....i......"};
-    static const char *const DAISIES[11] = {".a.........", "aea....a...", ".a....aea..", ".h.....a...", ".h.....h...",
-                                            "..h...h....", "..h.a.h....", "..haeah....", "...hah.....", "...hh......",
-                                            "...i......."};
-    static const char *const STAR[11] = {"...a.......", "..aba......", ".abeba.....", "..aba......", "...a.......",
-                                         "...h..a....", "...h.aba...", "...hh.a....", "....hgh....", "....h......",
-                                         "....i......"};
+    static const char *const FLOWER[11] = {"...bbc.....", "..bcccd....", "..ccdcd....", "...cdd.....", "....h......",
+                                           "ih..h..hi..", ".ih.h.hi...", "..ihhhi....", "....h......", "....h......",
+                                           "....i......"};   /* (a tall rose) */
+    static const char *const BUD[11] = {"...........", "...........", "...........", "...........", "...bbc.....",
+                                        "..bcccd....", "..ccdcd....", "...cdd.....", "ih..h..hi..", ".ihhhhhi...",
+                                        "....i......"};   /* (a low rose) */
+    static const char *const DAISIES[11] = {"..bc.......", ".bcd...bc..", "..h...bcd..", ".ih.....h..", "..h...ih...",
+                                            "..h.bc.h...", "..hbcd.h...", "..h.h..h...", "..hih..h...", "..h.h..h...",
+                                            "..i.i..i..."};   /* (three small roses) */
+    static const char *const STAR[11] = {"..bbc......", ".bcccd.....", ".ccdcd.....", "..cdd......", "...h..bbc..",
+                                         "ih.h.bcccd.", ".ihh..cdd..", "...h.i.h.i.", "...h..ihi..", "...h...h...",
+                                         "...i...i..."};   /* (two roses) */
     sq_sprite(x, y, trk == SQ_DRUMS ? DAISIES : trk == SQ_BASS ? BUD : trk == SQ_LAYER ? STAR : FLOWER, 11, 11, k);
 }
 
@@ -467,7 +461,7 @@ static void sq_track_strip(const sq_pat_t *p, uint32_t trk, int x0, int ym, int 
                     int x = bx + v->pos * bw / (int)SQ_U, xw = v->len * bw / (int)SQ_U - 1;
                     if (x + xw > x0 + w)         /* (a step lasting past the track's end: to the strip's end) */
                         xw = x0 + w - x;
-                    fb_rect(x, ym - 2, xw > 1 ? xw : 1, 4, FL_C(sq_root_ink(sqv_root(e)).ramp, 1));
+                    fb_rect(x, ym - 2, xw > 1 ? xw : 1, 4, FL_C(FL_R_ROSE, 2));
                 }
             }
         }
@@ -531,7 +525,7 @@ static void draw_sq_tracks(void)
     for (r = 0; r < SQ_NTRK; r++) {             /* four rows, 20 px, 2 apart; a muted track's dark */
         int y = VIEW_Y - 4 + (int)r * 22, sel = r == squ.trk, mute = (p->mute >> r) & 1u, ym = y + 10;
         int has = !sq_empty(p) && (r == SQ_DRUMS ? sq_drums(p) : sq_count(p, r) > 0);
-        sq_ink_t k = r == SQ_DRUMS ? sq_lane_ink(0) : sq_root_ink(r == SQ_BASS ? 7u : r == SQ_LAYER ? 4u : 0u);
+        sq_ink_t k = r == SQ_DRUMS ? sq_lane_ink(1) : sq_red_ink();
         fb_rbox(6, y, 228, 20, 3, sel ? cf_panel(2) : FL_BG1);
         if (sel && squ.sel_down && !squ.cpy && sq_track_has(p, r)) {   /* SEL held: the row fills as the seconds go
                                                   * (then it clears) */
