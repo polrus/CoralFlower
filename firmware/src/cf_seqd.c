@@ -27,6 +27,8 @@ enum { SQ_CHORDS, SQ_BASS, SQ_LAYER, SQ_DRUMS, SQ_NTRK };
  * them (sq_beats: 2 .. 7; a bar's 96 parts were no grid for 5/4's and 7/4's 10 and 14 steps: CoralFlower, 2026-10-19).
  * The UI keeps sq_beats as cs.beats (cf_ui.c cf_send_metro); both sides read it */
 static uint8_t sq_beats = 4;
+static uint8_t sq_cin_bars = 1;                  /* a take's count-in, in bars (GLO > Record: 0 .. 2; the UI sets it
+                                                  * with sq_beats, cf_ui.c cf_send_metro) */
 #define SQ_UB 24u
 #define SQ_U ((uint32_t)sq_beats * SQ_UB)
 typedef struct {

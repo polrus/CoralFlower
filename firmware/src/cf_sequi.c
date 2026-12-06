@@ -39,6 +39,9 @@ static struct {
     uint32_t rr;                 /* the take's queue: read so far (cf_seqp.c sqp_rw) */
     uint8_t rtrk;                /* .. the track the take writes */
     uint8_t ropen, rbar, rpos;   /* .. where its sounding chord was written (its bar, its place in it) */
+    uint8_t ru;                  /* .. the unit its length rounds to (1/24 of a beat: GLO > Record QUANTIZE) */
+    uint8_t rn_ok, rfull, rpass; /* .. its first bar seen (rn0 then); "Pattern full" said; the pass last seen */
+    uint32_t rn0;                /* .. the bars since the pattern began when it began (its passes: sq_rec_pass) */
     uint32_t edit_down;          /* EDIT down in a CHORDS / BASS / LAYER track (0: up): held, SELECT turned moves the
                                   * frame's chord (the owner, 2026-10-20: "если наводишь на цветочек, зажимаешь EDIT и
                                   * крутишь SELECT, то можно перемещать выбранный аккорд") */
@@ -999,6 +1002,8 @@ static int sq_open(void);
 static void sq_take_grid(sq_pat_t *p, uint32_t trk)
 {
     uint32_t b, b0 = sq_ts(p, trk), b1 = b0 + sq_tbars(p, trk);
+    if (CF_REC_Q(&cs) == 1u)                     /* (QUANTIZE 1/8: the default grid is eighths already) */
+        return;
     for (b = b0; b < b1 && b < SQ_BARS; b++)
         if (p->steps[trk % SQ_NTRK][b] == SQ_KDEF)
             p->steps[trk % SQ_NTRK][b] = 2u * SQ_KDEF;
@@ -1038,7 +1043,7 @@ static void sq_rec_tap(void)
         squ.nofr = 1;                            /* (playing along after it writes nothing: the frame hides) */
     }
     squ.rtrk = squ.trk;
-    squ.ropen = 0;
+    squ.ropen = squ.rfull = squ.rn_ok = squ.ru = squ.rpass = 0;
     squ.rr = sqp_rw;                             /* (what the queue held before is not this take's) */
     if (cf_sn.dm_on)                             /* (a rhythm plays: it ends its bar, then this pattern and the take:
                                                   * cf_drum.c dmp_rec_in) */
@@ -1048,12 +1053,49 @@ static void sq_rec_tap(void)
     cf_send_config();                            /* (a LAYER take: the keys play its sound) */
 }
 
+/* what a take's chord rounds to in bar `bar` (1/24 of a beat), GLO > Record QUANTIZE: the bar's step (Grid), an
+ * eighth at least (1/8), nothing (Off: where it was played) */
+static uint32_t sq_rec_unit(const sq_pat_t *p, uint32_t trk, uint32_t bar)
+{
+    uint32_t u = SQ_U / sq_steps(p, trk, bar);
+    if (CF_REC_Q(&cs) == 2u)
+        return 1u;
+    if (CF_REC_Q(&cs) == 1u && u < SQ_UB / 2u)
+        u = SQ_UB / 2u;
+    return u;
+}
+/* a take's pass: 1 its first time round the track (from where it began), 2 the next, .. (0.7: a take in a track goes
+ * round till REC, and what it plays the second time replaces the chords there, adds to the drums) */
+static uint32_t sq_rec_pass(void)
+{
+    uint32_t tb = sq_tbars(&sq_st.pat[cf_sn.sq_pat % SQ_NPAT], squ.rtrk);
+    if (!squ.rn_ok || cf_sn.sq_n < squ.rn0)
+        return 1u;
+    return cf_sn.sq_n / tb - squ.rn0 / tb + 1u;
+}
+static void sq_pass_poll(void)                   /* every frame (sq_rec_poll): the take's passes */
+{
+    uint32_t n;
+    if (cf_sn.sq_rec == 0xFFu || cf_sn.sq_cin)
+        return;
+    if (!squ.rn_ok) {                            /* (its first bar: the count-in over, or at once) */
+        squ.rn0 = cf_sn.sq_n;
+        squ.rn_ok = 1;
+        squ.rpass = 1;
+    }
+    n = sq_rec_pass();
+    if (n == 2u && squ.rpass == 1u && !sqk.on)   /* (round again: said once what it does now) */
+        cf_message(squ.rtrk == SQ_DRUMS ? "Pass 2: new hits\nadd to the drums" :
+                                          "Pass 2: what you play\nreplaces what is there");
+    squ.rpass = (uint8_t)(n < 255u ? n : 255u);
+}
 /* every frame: the take's queue into the pattern. A chord goes on the track's step nearest to where it began (late in
  * a bar: the next bar's first); it lasts to the step nearest to where it ended. DRUMS: a hit on the nearest step. The
  * writer of the patterns stays the UI (the ISR only says what and when) */
 static void sq_rec_poll(void)
 {
     uint32_t bt = (uint32_t)cs.beats * 96u;
+    sq_pass_poll();
     while (squ.rr != sqp_rw) {
         sqr_ev_t e = sqp_rq[squ.rr % SQR_N];
         sq_pat_t *p = &sq_st.pat[e.pat % SQ_NPAT];
@@ -1075,7 +1117,7 @@ static void sq_rec_poll(void)
                                                   * the time it was held, the ISR's count; worked out from where it
                                                   * ended, a chord let go before the step it was rounded up to came
                                                   * out a whole track long) */
-                uint32_t su = SQ_U / sq_steps(p, trk, squ.rbar), d = e.dur * SQ_U / bt, len;
+                uint32_t su = squ.ru ? squ.ru : SQ_U / sq_steps(p, trk, squ.rbar), d = e.dur * SQ_U / bt, len;
                 len = (d + su / 2u) / su * su;
                 if (len > sq_room(p, &p->ev[i]))
                     len = sq_room(p, &p->ev[i]);
@@ -1086,10 +1128,15 @@ static void sq_rec_poll(void)
         }
         if (e.kind == 3)
             step = e.h;                          /* (the drums: the step the ISR found, SWING's late ones late) */
+        else if (trk != SQ_DRUMS) {              /* (a chord: on its QUANTIZE unit, counted as a step of it) */
+            uint32_t u = sq_rec_unit(p, trk, bar);
+            st = SQ_U / u;
+            step = (e.t * SQ_U + u * bt / 2u) / (u * bt);
+        }
         if (step >= st) {                        /* (late in the bar: the next bar's first step) */
             step = 0;
             bar = bar + 1u < sq_ts(p, trk) + sq_tbars(p, trk) ? bar + 1u : sq_ts(p, trk);
-            st = sq_steps(p, trk, bar);
+            st = e.kind == 3 || trk == SQ_DRUMS ? sq_steps(p, trk, bar) : SQ_U / sq_rec_unit(p, trk, bar);
         }
         if (e.kind == 3) {
 #ifdef CF_TRACE
@@ -1110,7 +1157,7 @@ static void sq_rec_poll(void)
             v.trk = (uint8_t)trk;
             v.bar = (uint8_t)bar;
             v.pos = (uint8_t)(step * (SQ_U / st));
-            v.len = (uint16_t)(SQ_U / st);
+            v.len = (uint16_t)(SQ_U / st);       /* (till it ends: kind 2, on the same unit) */
             if (trk == SQ_BASS) {
                 v.n = 1;
                 v.note[0] = e.nb ? e.bass[0] : e.note[0];
@@ -1140,7 +1187,11 @@ static void sq_rec_poll(void)
                 squ.ropen = 1;
                 squ.rbar = (uint8_t)bar;
                 squ.rpos = v.pos;
+                squ.ru = (uint8_t)(SQ_U / st);
                 sq_touch();
+            } else if (!squ.rfull) {             /* (no room: said once a take, not lost unsaid) */
+                squ.rfull = 1;
+                cf_message("Pattern full:\nnotes not recorded");
             }
         }
     }
@@ -1296,7 +1347,13 @@ static void sq_home_layer_rec(void)
     cfps_set(pat, CF_PART_LAYER, &cf_snd[CF_PART_LAYER]);
     cfk_drop(pat + 1u, CF_PART_LAYER);           /* (another sound: the pattern's LAYER tweak goes) */
     sq_rec_tap();
-    cf_message("REC: the Layer");
+    {
+        char m[28];
+        str_cpy(m, "REC: Layer of Pattern ", sizeof m);
+        m[22] = (char)('A' + pat);
+        m[23] = 0;
+        cf_message(m);
+    }
 }
 /* a take into a new pattern; r < DM_N: under rhythm r of the drum machine, its DRUMS that rhythm (the one playing:
  * from the bar it plays, it takes over at once; else after a bar counted in). counted: always after the count-in, the
@@ -1327,7 +1384,7 @@ static void sq_home_rec_r(uint32_t r, int counted)
         dm_fill(p, r, live ? cf_sn.dm_bar : 0u);
     sq_touch();
     squ.rtrk = SQ_CHORDS;
-    squ.ropen = 0;
+    squ.ropen = squ.rfull = squ.rn_ok = squ.ru = squ.rpass = 0;
     squ.rr = sqp_rw;                             /* (what the queue held before is not this take's) */
     sqk.on = 1;
     sqk.pat = (uint8_t)f;

@@ -104,6 +104,9 @@ static void cfs_sanitize(cf_set_t *s)
     if (s->ch_layer > 15u) s->ch_layer = d.ch_layer;
     if (s->ch_drums > 15u) s->ch_drums = d.ch_drums;
     if (s->click >= CF_NCLICKS) s->click = d.click;
+    if (CF_REC_CIN(s) > 2u) CF_REC_SET(s, CF_REC_CIN_SH, 0);
+    if (CF_REC_Q(s) > 2u) CF_REC_SET(s, CF_REC_Q_SH, 0);
+    s->seq_hint &= 0x7Fu;
     if (s->backdrop >= FL_NBD) s->backdrop = d.backdrop;
     s->glide_always = s->glide_always != 0;
     s->bass_on = s->bass_on != 0;

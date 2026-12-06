@@ -96,7 +96,9 @@ typedef struct {
     uint16_t snd_layer;          /* the LAYER's sound (part 2): its index in the chord sounds' row; 0xFFFF: the default */
     uint8_t ch_layer, ch_drums;  /* GLO > Channels: the sequencer's LAYER and DRUMS out on MIDI, 0..15 */
     uint8_t seq_hint;            /* the SEQUENCER's hints shown once (0.4, cf_sequi.c SQH_*): bit 0 after the first
-                                  * take from HOME, bit 1 HOME after it, bit 2 the first track opened by EDIT */
+                                  * take from HOME, bit 1 HOME after it, bit 2 the first track opened by EDIT. Bits 3-6
+                                  * since 0.7, GLO > Record (the record has no byte left; 0 in them is the behaviour
+                                  * before, so an older record reads as it was): CF_REC_CIN and CF_REC_Q */
     uint8_t resume;              /* what PLAY on HOME plays after a power-on (0.4.2, the owner: "Как оставил";
                                   * cf_sequi.c sq_home_poll): CF_RESUME_ON | pattern 0..7, or CF_RESUME_ON |
                                   * CF_RESUME_SONG | the block the song's frame is on; 0 none. In what was the record's
@@ -106,6 +108,14 @@ typedef struct {
 #define CF_RESUME_SONG 0x40u
 #define CF_SET_MARK05 0xC5u    /* cs.mark: the record is 0.5's or later (out of 0.4.x's QUANT range, 0..2) */
 #define CF_INCH_ALL 1u         /* cs.in_ch: every channel; 2..17 channels 1..16 */
+/* GLO > Record, in cs.seq_hint's bits 3-4 and 5-6. COUNT-IN: 0 one bar, 1 off, 2 two bars. QUANTIZE (a take's chords,
+ * bass and layer; the drums keep their grid): 0 the track's steps (a take makes a default bar 16ths), 1 eighths, 2 off
+ * (where it was played, to 1/24 of a beat) */
+#define CF_REC_CIN(s) (((s)->seq_hint >> 3) & 3u)
+#define CF_REC_Q(s) (((s)->seq_hint >> 5) & 3u)
+#define CF_REC_SET(s, sh, v) ((s)->seq_hint = (uint8_t)(((s)->seq_hint & ~(3u << (sh))) | ((uint32_t)(v) & 3u) << (sh)))
+#define CF_REC_CIN_SH 3
+#define CF_REC_Q_SH 5
 
 static cf_set_t cs;
 

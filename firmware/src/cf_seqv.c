@@ -364,6 +364,10 @@ static void draw_sq_track(void)
         } else {
             str_cpy(c, "REC bar ", sizeof c);
             kint(c + 8, (int)sq_trk_bar(p, squ.trk, cf_sn.sq_n) + 1, sqk.on ? " of 8" : 0);
+            if (!sqk.on && squ.rpass > 1u) {     /* (round again: which time; 0.7) */
+                str_cpy(c + str_len(c), ", pass ", sizeof c - str_len(c));
+                kint(c + str_len(c), squ.rpass, 0);
+            }
         }
         fb_text_r(&CF_FONT_UI, 232, Y_VIEW + 4, c, FL_C(FL_R_FIRE, 1), 1);
     } else {
@@ -389,7 +393,8 @@ static void draw_sq_track(void)
     }
     if (cf_sn.sq_rec != 0xFFu && cf_sn.sq_cin) {   /* the count-in: its beats left, big, over the grid */
         char d[2];
-        d[0] = (char)('0' + (cf_sn.sq_cin + 95u) / 96u % 10u);
+        d[0] = (char)('0' + (cf_sn.sq_cin - 1u) / 96u % (cs.beats ? cs.beats : 4u) + 1u);   /* (the beats left in its
+                                                  * bar: a count-in of two bars counts down twice) */
         d[1] = 0;
         fb_text_halo(&CF_FONT_UI, 120 - fb_text_w(&CF_FONT_UI, d, 4) / 2, SQG_Y0 + 20, d, FL_C(FL_R_ROSE, 1), FL_BG, 4);
     }

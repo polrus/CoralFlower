@@ -356,6 +356,42 @@ static uint8_t cv_play_mark(int n)               /* (draw_keyline's marks: the s
 }
 /* GLOBAL > Reset: what goes (the sounds, the patterns, the settings), three pictures; under them the step
  * the reset is at (cf_ui.c cfr): how to begin, the hold's bar, the last question with its seconds, the erase */
+/* GLO > Record (0.7): the count-in's beats, a dot each (a bar's first bright), and two beats of a take: four chords as
+ * played over the line, where QUANTIZE puts them on it (Grid: the default STEPS of a take, sixteenths) */
+static void view_record(int x0)
+{
+    static const uint8_t PL[4] = {3, 14, 26, 38};   /* (where they were played, 1/24 of a beat) */
+    static const char *const CAP[3] = {"chords go on the track's steps", "chords go on eighths",
+                                       "chords stay where you played"};
+    uint32_t cin = CF_REC_CIN(&cs), q = CF_REC_Q(&cs) % 3u, nb = cin == 1u ? 0u : cin == 2u ? 2u : 1u;
+    uint32_t beats = cs.beats >= 2u && cs.beats <= 7u ? cs.beats : 4u, g = q == 2u ? 0u : q == 1u ? 12u : 6u, b, i;
+    int xs = x0 + 16, w = 184, yb = VIEW_Y + 40, y0 = VIEW_Y - 4, x = x0 + 78;
+    fb_text(&CF_FONT_UI, xs, y0, "count-in", FL_INK3, 1);
+    if (!nb)
+        fb_text(&CF_FONT_UI, x, y0, "none: at once", FL_INK2, 1);
+    for (b = 0; b < nb; b++, x += 6)
+        for (i = 0; i < beats; i++, x += 8)
+            fb_rect(x, y0 + 3, 5, 5, i ? FL_INK2 : C_ACC(0));
+    /* the line: two beats, its ticks the grid's */
+    fb_hline(xs, yb, w, FL_BG3);
+    for (i = 0; g && i <= 48u; i += g)
+        fb_rect(xs + (int)i * w / 48, yb - 3, 1, 7, i % 24u ? FL_INK3 : FL_INK2);
+    if (!g) {
+        fb_rect(xs, yb - 3, 1, 7, FL_INK2);
+        fb_rect(xs + w / 2, yb - 3, 1, 7, FL_INK2);
+        fb_rect(xs + w, yb - 3, 1, 7, FL_INK2);
+    }
+    for (i = 0; i < 4u; i++) {
+        uint32_t at = g ? (PL[i] + g / 2u) / g * g : PL[i];
+        int px = xs + PL[i] * w / 48, qx = xs + (int)at * w / 48;
+        fb_rect(px - 1, yb - 18, 3, 3, FL_INK3);  /* played */
+        fb_line(px, yb - 15, qx, yb - 3, C_ACC(2));
+        fb_rect(qx - 2, yb - 2, 5, 5, C_ACC(0)); /* .. recorded */
+    }
+    draw_chip_text_c(VIEW_Y + 54, CAP[q], FL_INK2);
+    draw_chip_text_c(VIEW_Y + 68, "drums keep their steps", FL_INK3);
+}
+
 static void view_reset(int x0)
 {
     static const char *const IC[3][7] = {

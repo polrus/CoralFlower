@@ -71,6 +71,7 @@ static void cf_send_config(void)                 /* the chord settings -> the au
 static void cf_send_metro(void)
 {
     sq_beats = (uint8_t)(cs.beats >= 2u && cs.beats <= 7u ? cs.beats : 4u);   /* (the sequencer's bar: cf_seqd.c) */
+    sq_cin_bars = (uint8_t)(CF_REC_CIN(&cs) == 1u ? 0u : CF_REC_CIN(&cs) == 2u ? 2u : 1u);   /* (GLO > Record) */
     cf_post(CFE_TEMPO, 0, 0, cs.bpm);
     cf_post(CFE_SIG, 0, 0, cs.beats);
     cf_post(CFE_METRO, 0, cs.metro_level, 0);   /* (the click only while the beat runs, PLAY: the owner, 2026-10-19;
@@ -371,7 +372,19 @@ static void ui_knob_info(int k, cf_knob_t *o)
             if (k == 2) { kfmt(o->name, 12, "LAYER CH"); kint(o->val, cs.ch_layer + 1, 0); }
             if (k == 3) { kfmt(o->name, 12, "DRUMS CH"); kint(o->val, cs.ch_drums + 1, 0); }
             break;
-        case 4: /* Reset: K4 the first step */
+        case 4: /* Record (0.7): a take's count-in and how its chords land */
+            if (k == 0) {
+                static const char *const CI[3] = {"1 bar", "Off", "2 bars"};
+                kfmt(o->name, 12, "COUNT-IN");
+                kfmt(o->val, 14, CI[CF_REC_CIN(&cs) % 3u]);
+            }
+            if (k == 1) {
+                static const char *const Q[3] = {"Grid", "1/8", "Off"};
+                kfmt(o->name, 12, "QUANTIZE");
+                kfmt(o->val, 14, Q[CF_REC_Q(&cs) % 3u]);
+            }
+            break;
+        case 5: /* Reset: K4 the first step */
             if (k == 3) {
                 kfmt(o->name, 12, "ACTION");
                 kfmt(o->val, 14, cfr.arm ? "Reset" : "Keep");
@@ -585,7 +598,18 @@ static void ui_knob_turn(int k, int d)
                 cs.ch_drums = (uint8_t)clampi(cs.ch_drums + d, 0, 15);
             cf_send_config();
             break;
-        case 4:                                  /* Reset: K4 arms it (the steps after: SAVE) */
+        case 4:                                  /* Record: in the knob's order Off 1 2 bars, 1/8 Grid Off */
+            if (k == 0) {
+                static const uint8_t ORD[3] = {1, 0, 2}, POS[3] = {1, 0, 2};   /* (stored 0 1 bar, 1 off, 2 two) */
+                CF_REC_SET(&cs, CF_REC_CIN_SH, ORD[clampi(POS[CF_REC_CIN(&cs) % 3u] + d, 0, 2)]);
+                cf_send_metro();
+            }
+            if (k == 1) {
+                static const uint8_t ORD[3] = {1, 0, 2}, POS[3] = {1, 0, 2};   /* (stored 0 Grid, 1 1/8, 2 Off) */
+                CF_REC_SET(&cs, CF_REC_Q_SH, ORD[clampi(POS[CF_REC_Q(&cs) % 3u] + d, 0, 2)]);
+            }
+            break;
+        case 5:                                  /* Reset: K4 arms it (the steps after: SAVE) */
             if (k == 3 && !cfr.go) {
                 cfr.arm = (uint8_t)(d > 0);
                 cfr.fin = 0;
@@ -643,7 +667,7 @@ static void ui_say(const char *a, const char *b)
 static uint32_t screen_pages(uint32_t scr)
 {
     if (scr == SCR_GLO)
-        return 5u;                               /* Display, MIDI, Channels, Play, Reset */
+        return 6u;                               /* Display, MIDI, Channels, Play, Record, Reset */
     if (scr == SCR_ENV)
         return 3u;                               /* chord + bass, chord, bass */
     if (scr == SCR_ARP)
@@ -830,7 +854,7 @@ static void ui_open(uint32_t scr)
 /* GLOBAL > Reset: everything the user made goes (cf_backup.c cf_factory_erase), after three steps, each its own
  * gesture (the owner, 2026-10-19: "полный резет, с подтверждениями несколькими"): K4 to Reset; SAVE held 3 s; SAVE
  * once more within 6 s. Leaving the page, letting SAVE go early or the 6 s passing undoes them */
-static int cf_reset_page(void) { return cu.scr == SCR_GLO && cu.page[SCR_GLO] == 4u; }
+static int cf_reset_page(void) { return cu.scr == SCR_GLO && cu.page[SCR_GLO] == 5u; }
 static void cf_reset_poll(void)                  /* every frame */
 {
     uint32_t now = cu.now;

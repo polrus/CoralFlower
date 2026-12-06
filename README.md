@@ -33,7 +33,9 @@ Sornyak.
 - **An arpeggiator** with nine patterns, including a strum like the one on the Orchid chord synth. It locks to the
   metronome or to an external MIDI clock.
 - **A sequencer** with eight patterns of chords, bass, drums and one more sound (the layer), and a song made of them.
-  REC on the main screen records what you play into a new pattern, after a one-bar count-in.
+  REC on the main screen records what you play into a new pattern, after a count-in; while REC is held, the top line
+  says where it will record. GLOBAL > Record sets the count-in (off, one bar or two) and how the chords land
+  (on the steps, on eighths, or where you played them).
 - **Six effects** in an order you choose: filter, drive, chorus, phaser, delay and reverb.
 - **About 60 sounds** from two synth engines, virtual analogue and FM: pads, keys, strings and basses. Many pads
   change slowly on their own. Chords and basses have separate lists. Every sound has an editor, and you can save your

@@ -800,8 +800,8 @@ static void sqp_begin(uint32_t pat, uint32_t slot, int cin)
     sqp_setup(pat, slot);
     cfm_restart();
     cfm.running = 1;
-    if (cin)
-        sqp.cin = sqp_bar_ticks();
+    if (cin && sq_cin_bars)                      /* (GLO > Record COUNT-IN: none, one bar or two) */
+        sqp.cin = sqp_bar_ticks() * sq_cin_bars;
     else
         sqp_now();
 }

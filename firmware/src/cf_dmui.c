@@ -487,6 +487,23 @@ static uint32_t dm_plaque(char *b, uint32_t n)
 {
     b[0] = 0;
     dm_plaque_rhythm = 0;
+    if (cu.rec_hold && !cu.rec_fired && (cu.scr == SCR_HOME || cu.scr == SCR_SEQ) && !sqk.on &&
+        cf_sn.sq_rec == 0xFFu && !cf_sn.dm_rin) {   /* REC down, no take yet: where its release records (0.7: one
+                                                  * button did three things and HOME did not say which) */
+        int f = sq_home_live() ? -1 : sq_home_free();
+        if (sq_home_live()) {
+            str_cpy(b, "REC Layer ", n);
+            b[10] = (char)('A' + cf_sn.sq_pat % SQ_NPAT);
+            b[11] = 0;
+        } else if (f < 0) {
+            str_cpy(b, "REC: all 8 used", n);
+        } else {
+            str_cpy(b, "REC new ", n);
+            b[8] = (char)('A' + f);
+            b[9] = 0;
+        }
+        return DMP_RECIN;
+    }
     if (sqk.on && sqk.rolled) {                  /* a take from HOME or the drum machine: its bar of 8 */
         str_cpy(b, "REC ", n);
         kint(b + 4, (int)(sqk.nbar % SQ_BARS) + 1, "/8");
@@ -494,7 +511,8 @@ static uint32_t dm_plaque(char *b, uint32_t n)
     }
     if (sqk.on || (cf_sn.sq_rec != 0xFFu && cf_sn.sq_cin)) {   /* .. its count-in */
         str_cpy(b, "REC in ", n);
-        b[7] = (char)('0' + (cf_sn.sq_cin + SQ_PPQN - 1u) / SQ_PPQN % 10u);
+        b[7] = (char)('0' + (cf_sn.sq_cin ? (cf_sn.sq_cin - 1u) / SQ_PPQN % (cs.beats ? cs.beats : 4u) + 1u : 0u));
+                                                 /* (the beats left in its bar: two bars count down twice) */
         b[8] = 0;
         return DMP_RECIN;
     }
@@ -507,6 +525,10 @@ static uint32_t dm_plaque(char *b, uint32_t n)
     }
     if (cf_sn.sq_rec != 0xFFu) {
         str_cpy(b, "REC", n);
+        if (squ.rpass > 1u) {                    /* (a take round again: which time, 0.7) */
+            str_cpy(b + 3, " pass ", n - 3u);
+            kint(b + str_len(b), squ.rpass, 0);
+        }
         return DMP_REC;
     }
     if (cf_sn.dm_on) {
