@@ -61,14 +61,15 @@ typedef struct {
     uint8_t clock_in;           /* follow MIDI clock in (GLO > MIDI > CLOCK In): its pulses run the beat */
     uint8_t clock_out;          /* send MIDI clock (GLO > MIDI > CLOCK Out): 24 pulses a beat while the beat runs,
                                  * start and stop with it */
-    uint8_t cpart;              /* the part the keys' chords play: 0, or 2 while the sequencer's LAYER is open (its
-                                 * own sound; the bass is silent then) */
-    uint8_t ch_layer, ch_drums; /* the sequencer's LAYER (part 2) and DRUMS (part 3) out on MIDI, 0..15 */
+    uint8_t cpart;              /* the part the keys' chords play: 0 HOME's sound, or the sequencer's track in the
+                                 * frame or taking, 1..3 (LOW, MID, HIGH: its own sound) */
+    uint8_t ch_layer, ch_drums; /* the sequencer's HIGH (part 3) and DRUMS (part 4) out on MIDI, 0..15 */
     uint8_t bass_only;          /* the keys play the bass alone (the sequencer's BASS in the frame: its row, its track,
                                  * its take), HOME's bass switch or not; no chord */
     uint8_t notes_in;           /* GLO > MIDI > NOTES IN (CF_NI_*): notes in play the parts directly
                                  * (Direct), else they go to the UI as the FM-1's keys or as roots (cf_out.c cf_xq) */
     uint8_t in_ch;              /* .. the channel those two take notes from: 0 every one, 1..16 (GLO > MIDI > IN CH) */
+    uint8_t ch_mid;             /* the sequencer's MID (part 2) out on MIDI, 0..15 (0.8; LOW: ch_bass) */
 } cf_play_cfg_t;
 
 /* the beat grid the arpeggiator locks to while the metronome's clock runs (cf_out.c cfm_tick writes it): on, where it
@@ -100,12 +101,12 @@ static struct {
 /* the Glide (0.5, the owner: "glide работает как обычно, но влияет на аккорды из секвенсора ещё. Если переключается
  * инструмент, глайд переключается на тот что был у другого инструмента. Басс по-умолчанию подвязывается, леер нет"):
  * the chord sound's own, its P_GLIDE (HOME K4, voice.c glide_set's TIME: 1 + g^2 / 8 control blocks), so it comes and
- * goes with the sound (a pattern's own, PRESETS, a tweak, SAVE); the bass the keys play follows it. Keys on the LAYER:
- * the LAYER's sound glides by itself (voice.c TRK_GLIDE), none here */
+ * goes with the sound (PRESETS, a tweak, SAVE). Keys on a sequencer's track (0.8: LOW, MID, HIGH): its sound
+ * glides by itself (voice.c TRK_GLIDE), none here */
 static uint32_t cfp_glide_g(void)
 {
     int32_t g = trk[0].p[P_GLIDE];
-    return cfp_cp == 2u || g <= 0 ? 0u : g > 127 ? 127u : (uint32_t)g;
+    return cfp_cp != 0u || g <= 0 ? 0u : g > 127 ? 127u : (uint32_t)g;
 }
 static uint32_t cfp_ticks(void)                      /* Glide in control blocks (CTL samples) */
 {
@@ -117,12 +118,11 @@ static uint32_t cfp_glide_ms(void)
     return cfp_ticks() * CTL * 1000u / FS;
 }
 
-/* a part's MIDI out channel: the chord's, the bass's, the sequencer's LAYER's and DRUMS' (GLO > Channels; the
- * LAYER's notes first went out on the bass's channel) */
+/* a part's MIDI out channel: HOME's, the sequencer's LOW, MID, HIGH and DRUMS' (GLO > Channels) */
 static uint32_t cfp_ch(uint32_t part)
 {
-    return part == 0u ? cfp_cfg.ch_chord : part == 1u ? cfp_cfg.ch_bass : part == 2u ? cfp_cfg.ch_layer :
-           part == 3u ? cfp_cfg.ch_drums : 0xFFu;
+    return part == 0u ? cfp_cfg.ch_chord : part == 1u ? cfp_cfg.ch_bass : part == 2u ? cfp_cfg.ch_mid :
+           part == 3u ? cfp_cfg.ch_layer : part == 4u ? cfp_cfg.ch_drums : 0xFFu;
 }
 static void cfp_midi(uint32_t st, uint32_t ch, uint32_t d1, uint32_t d2)
 {
@@ -147,22 +147,6 @@ static void cfp_on_from(uint32_t part, uint32_t note, uint32_t vel, uint32_t fro
 {
     trk_note_on_from(&trk[part], note, vel, from, ticks);
     cfp_midi(0x90u, cfp_ch(part), note, vel);
-}
-/* a held voice moved to another note: MIDI says it as an off and an on */
-static void cfp_move(uint32_t part, uint32_t from, uint32_t to, uint32_t ticks)
-{
-    voice_t *v = trk_voice_of(&trk[part], from);
-    uint32_t ch = cfp_ch(part);
-    if (from == to)
-        return;
-    if (v) {
-        trk_retune(&trk[part], v, to, ticks);
-    } else {                                         /* (no held voice: stolen, or its note still waits to start) */
-        trk_note_off(&trk[part], from);
-        trk_note_on(&trk[part], to, cfp_cfg.vel);
-    }
-    cfp_midi(0x80u, ch, from, 0);
-    cfp_midi(0x90u, ch, to, cfp_cfg.vel);
 }
 
 static int has(const uint8_t *a, int n, uint8_t v)
@@ -529,7 +513,7 @@ static void cfp_config(void)                         /* CFE_CONFIG: the UI's set
             cfp_off(1, cfp.bass[i]);
         cfp.n = cfp.nb = 0;
         cfp.slast = 0;                               /* (another part: no slide from the old one's note) */
-        cfp_cp = (uint8_t)(cfp_cfg.cpart == 2u ? 2u : 0u);
+        cfp_cp = (uint8_t)(cfp_cfg.cpart <= 3u ? cfp_cfg.cpart : 0u);
         cfp_bo = cfp_cfg.bass_only;
     }
     cfc.keep = cfp_cfg.retrig == CF_RT_WAIT;
@@ -562,6 +546,7 @@ static void cfp_panic(void)
     trk_all_off(&trk[1]);
     trk_all_off(&trk[2]);
     trk_all_off(&trk[3]);
+    trk_all_off(&trk[4]);
 }
 
 static void cfp_init(void)

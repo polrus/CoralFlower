@@ -93,8 +93,14 @@ static void cfs_sanitize(cf_set_t *s)
     }
     if (s->glide_ms > 2000u) s->glide_ms = d.glide_ms;
     if (!s->vel || s->vel > 127u) s->vel = d.vel;
-    if (s->bass_oct < -2 || s->bass_oct > 2) s->bass_oct = 0;
-    if (s->bass_level > 127u) s->bass_level = d.bass_level;
+    if (!(s->seq_hint & CF_SET_08)) {             /* (an older record: the bass's on / off and OCTAVER were here) */
+        s->level_mid = d.level_mid;
+        s->ch_mid = d.ch_mid;
+        s->rsv_oct = 0;
+    }
+    if (s->level_mid > 127u) s->level_mid = d.level_mid;
+    if (s->ch_mid > 15u) s->ch_mid = d.ch_mid;
+    if (s->level_low > 127u) s->level_low = d.level_low;
     if (s->metro_level > 100u) s->metro_level = d.metro_level;
     if (s->beats < 1u || s->beats > 12u) s->beats = d.beats;
     if (s->bpm < 30u || s->bpm > 300u) s->bpm = d.bpm;
@@ -106,11 +112,9 @@ static void cfs_sanitize(cf_set_t *s)
     if (s->click >= CF_NCLICKS) s->click = d.click;
     if (CF_REC_CIN(s) > 2u) CF_REC_SET(s, CF_REC_CIN_SH, 0);
     if (CF_REC_Q(s) > 2u) CF_REC_SET(s, CF_REC_Q_SH, 0);
-    s->seq_hint &= 0x7Fu;
+    /* (bit 7, CF_SET_08: set by cf_ui.c cf_ui_init once it has read an older record's sound places) */
     if (s->backdrop >= FL_NBD) s->backdrop = d.backdrop;
     s->glide_always = s->glide_always != 0;
-    s->bass_on = s->bass_on != 0;
-    s->octaver = s->octaver != 0;
     s->env_link = s->env_link != 0;
     s->midi_out = s->midi_out != 0;
     s->lights = s->lights != 0;
@@ -220,20 +224,22 @@ static int cfs_sounding(void)
 
 /* ------------------------------------------------------- the patterns' own sounds --- */
 /* 0.5 (the owner, 2026-10-21: "в каждый паттерн можно было свой звук подгрузить на каждый инструмент"): each pattern's
- * CHORDS, BASS and LAYER sound its own, or HOME's ("HOME": it follows what HOME plays). A sound is kept by what it is
+ * HIGH, MID and LOW sound its own (0.8; CHORDS, BASS and LAYER before), or none yet: the default (cf_sequi.c
+ * sq_snd_def; a take or a sound turned makes it the pattern's own). A sound is kept by what it is
  * (its engine, factory preset, user slot and a check of its name), so the row moving or a user sound gone is found
  * out (gone: the track follows HOME again). An object of its own (storage.c OBJ_CFPSND, a log as the settings'): the
  * patterns' store keeps its format, so 0.4.x reads the patterns. Written as the settings are */
-#define CFPS_MAGIC 0x31524643u                     /* "CFR1" */
+#define CFPS_MAGIC 0x32524643u                     /* "CFR2" (0.8: by track, HIGH MID LOW; CFR1's CHORDS BASS LAYER are
+                                                    * not read in, as their patterns are not) */
 typedef struct {
-    uint8_t own;                                  /* 1: the pattern's own sound; 0: HOME's */
+    uint8_t own;                                  /* 1: the pattern's own sound; 0: none (the default) */
     uint8_t engine, kind, fk, slot, nck;          /* (cf_snd_t's; nck: a user sound's name, summed) */
     uint16_t pos;                                 /* (an INIT: its place) */
 } cf_sref_t;
 typedef struct {
     uint32_t magic;
     uint8_t npat, ntrk, rsv[2];
-    cf_sref_t r[SQ_NPAT][3];                      /* the tracks: 0 CHORDS (part 0), 1 BASS (part 1), 2 LAYER (part 2) */
+    cf_sref_t r[SQ_NPAT][SQ_NSYN];                /* the tracks: HIGH (part 3), MID (part 2), LOW (part 1) */
     uint32_t check;
 } cfps_rec_t;
 _Static_assert(sizeof(cfps_rec_t) <= ST_LMAX(OBJ_CFPSND), "pattern sounds: the record fits one log entry");
@@ -248,7 +254,7 @@ static uint8_t cfps_nck(const char *n)
         h = h * 31u + (uint8_t)*n++;
     return (uint8_t)(h ^ h >> 8 ^ h >> 16);
 }
-static void cfps_ref_of(cf_sref_t *r, const cf_snd_t *m)   /* m 0: HOME */
+static void cfps_ref_of(cf_sref_t *r, const cf_snd_t *m)   /* m 0: none */
 {
     memset(r, 0, sizeof *r);
     if (!m)
@@ -261,8 +267,8 @@ static void cfps_ref_of(cf_sref_t *r, const cf_snd_t *m)   /* m 0: HOME */
     r->nck = cfps_nck(m->name);
     r->pos = m->pos;
 }
-static void cfps_set(uint32_t pat, uint32_t t3, const cf_snd_t *m) { cfps_ref_of(&cfps.r[pat % SQ_NPAT][t3 % 3u], m); }
-/* a pattern's track's own sound as a place in its engine's pool: 1, or 0 (HOME's, or its sound gone) */
+static void cfps_set(uint32_t pat, uint32_t t, const cf_snd_t *m) { cfps_ref_of(&cfps.r[pat % SQ_NPAT][t % SQ_NSYN], m); }
+/* a pattern's track's own sound as a place in its engine's pool: 1, or 0 (none, or its sound gone) */
 static int cfps_ref_where(const cf_sref_t *r, uint32_t *e, uint32_t *pos)   /* a kept sound's place now: 1 */
 {
     uint32_t en = r->engine % NENGINES;
@@ -286,23 +292,23 @@ static int cfps_ref_where(const cf_sref_t *r, uint32_t *e, uint32_t *pos)   /* a
     *pos = 0;                                     /* (INIT: the pool's first place) */
     return 1;
 }
-static int cfps_where(uint32_t pat, uint32_t t3, uint32_t *e, uint32_t *pos)
+static int cfps_where(uint32_t pat, uint32_t t, uint32_t *e, uint32_t *pos)
 {
-    return cfps_ref_where(&cfps.r[pat % SQ_NPAT][t3 % 3u], e, pos);
+    return cfps_ref_where(&cfps.r[pat % SQ_NPAT][t % SQ_NSYN], e, pos);
 }
 static uint32_t cfps_check(void)
 {
     cfps.magic = CFPS_MAGIC;
     cfps.npat = SQ_NPAT;
-    cfps.ntrk = 3;
+    cfps.ntrk = SQ_NSYN;
     return cfs_fnv(&cfps, (uint32_t)__builtin_offsetof(cfps_rec_t, check));
 }
 static int cfps_valid(const cfps_rec_t *r)
 {
-    return r->magic == CFPS_MAGIC && r->npat == SQ_NPAT && r->ntrk == 3u &&
+    return r->magic == CFPS_MAGIC && r->npat == SQ_NPAT && r->ntrk == SQ_NSYN &&
            r->check == cfs_fnv(r, (uint32_t)__builtin_offsetof(cfps_rec_t, check));
 }
-/* power-on, before the sounds load (cf_ui.c cf_ui_init): what the patterns have (none kept: every track HOME's) */
+/* power-on, before the sounds load (cf_ui.c cf_ui_init): what the patterns have (none kept: every track the default) */
 static void cfps_load(void)
 {
     static cfps_rec_t r;
@@ -369,7 +375,8 @@ static void cfps_flush(void)                       /* a backup's LIST: what is n
  * pattern and a track each); a ninth asks for a SAVE. A store's record: whose it is (HOME's: pat1 0, else the pattern
  * + 1, and the part), the sound tweaked (engine, kind, factory preset, user slot, name), the sound as tweaked (the
  * parameters a sound holds, cr_bank.c param_kept's left out, and its engine's patch, eng_deep_t.blob_get), or "not
- * tweaked". A part loading a sound takes its owner's tweak with it, when made on that very sound (cfk_take; the bar
+ * tweaked". 0.8: HOME's sound on part 0 alone (OBJ_CFEDIT0; 1 and 2 kept the bass's and the LAYER's, unused now: a
+ * track's sound is always its pattern's, cf_sequi.c sq_snd_mine), the parts 1..3 a pattern's. A part loading a sound takes its owner's tweak with it, when made on that very sound (cfk_take; the bar
  * line's ready sound too: cf_sequi.c sq_snd_poll); one made on another sound (a user sound deleted or replaced) is
  * left. The tweak goes when its owner's sound changes (PRESETS, K2, SAVE: cfk_drop). Each store a log of 512-byte
  * entries, a tweak written as what changed (about 190 in a row with no erase; 13 before 0.6), as the settings are */
@@ -377,7 +384,7 @@ static void cf_message(const char *s);           /* (cf_ui.c) */
 static uint32_t sq_cur_pat(void);                /* (cf_sequi.c) */
 #define CFK_MAGIC 0x314B4643u                     /* "CFK1" */
 #define CFK_NSLOT 8u                              /* tweaked pattern sounds kept at once */
-#define CFK_NST (3u + CFK_NSLOT)                  /* the stores: 0..2 HOME's sound on part 0..2, then the slots */
+#define CFK_NST (3u + CFK_NSLOT)                  /* the stores: 0 HOME's sound (1, 2 unused since 0.8), then the slots */
 typedef struct {
     uint32_t magic;
     uint8_t part, edited, engine, kind, fk, slot, np, blen;   /* np: P_COUNT; blen: the engine's blob_size */
@@ -398,10 +405,11 @@ static struct {                                   /* each store's record, as far
     char name[13];
     uint32_t saved;                               /* the check of what flash holds */
 } cfk_st[CFK_NST];
-static uint8_t cfk_on[3], cfk_gen[3];             /* the live part tweaked since its load (cf_ui.c cf_edited), on load cfk_gen */
-static uint8_t cfk_own[3];                        /* .. whose its sound is: 0 HOME's, the pattern + 1 */
-static uint8_t cfk_full[3];                       /* .. a ninth pattern sound tweaked: told once */
-static uint32_t cfk_seen[3], cfk_changed_ms[3], cfk_retry_ms;
+static uint8_t cfk_on[CF_NSP], cfk_gen[CF_NSP];   /* the live part tweaked since its load (cf_ui.c cf_edited), on
+                                                  * load cfk_gen */
+static uint8_t cfk_own[CF_NSP];                   /* .. whose its sound is: 0 HOME's (part 0) or none, the pattern + 1 */
+static uint8_t cfk_full[CF_NSP];                  /* .. a ninth pattern sound tweaked: told once */
+static uint32_t cfk_seen[CF_NSP], cfk_changed_ms[CF_NSP], cfk_retry_ms;
 
 static int cfk_edited(uint32_t part) { return cfk_on[part] && cfk_gen[part] == cf_snd_gen[part]; }
 static const eng_deep_t *cfk_deep(const track_t *t)   /* the engine's patch blob (FM6, VA), 0 none */
@@ -434,7 +442,7 @@ static int cfk_find(uint32_t pat1, uint32_t part)   /* the store of an owner's t
 {
     uint32_t st;
     if (!pat1)
-        return (int)part;
+        return part == CF_PART_HOME ? 0 : -1;     /* (a track's default sound keeps no tweak: sq_snd_mine first) */
     for (st = 3u; st < CFK_NST; st++)
         if (cfk_st[st].edited && cfk_st[st].pat1 == pat1 && cfk_st[st].part == part)
             return (int)st;
@@ -523,7 +531,8 @@ static void cfk_load(void)
         st_check_blank(cfk_obj(st));
         n = st_load(cfk_obj(st), &cfk_rec, sizeof cfk_rec);
         if (n == (int)sizeof cfk_rec && cfk_valid(&cfk_rec, cfk_rec.part) && (st < 3u ? cfk_rec.part == st &&
-            !cfk_rec.pat1 : cfk_rec.pat1 != 0u && cfk_rec.pat1 <= SQ_NPAT && cfk_rec.part < 3u)) {
+            !cfk_rec.pat1 : cfk_rec.pat1 != 0u && cfk_rec.pat1 <= SQ_NPAT && cfk_rec.part >= 1u &&
+            cfk_rec.part < CF_NSP)) {
             cfk_head(st, &cfk_rec);
             cfk_st[st].saved = cfk_rec.check;
         } else {
@@ -539,13 +548,14 @@ static int cfk_store_for(uint32_t part)
     uint32_t pat1 = cfk_own[part], st, e, pos;
     int f = cfk_find(pat1, part);
     cf_snd_t m;
-    if (f >= 0)
+    if (f >= 0 || !pat1)                          /* (a track's default sound: no store) */
         return f;
     for (st = 3u; st < CFK_NST; st++) {
         uint32_t pp = cfk_st[st].pat1;
         if (!cfk_st[st].edited)
             break;
-        if (pp && pp <= SQ_NPAT && cfps_where(pp - 1u, cfk_st[st].part, &e, &pos)) {
+        if (pp && pp <= SQ_NPAT && SQ_TRK_OF(cfk_st[st].part) < SQ_NSYN &&
+            cfps_where(pp - 1u, SQ_TRK_OF(cfk_st[st].part), &e, &pos)) {
             cf_snd_meta(e, pos, &m);
             if (cfk_same(st, &m))
                 continue;
@@ -577,7 +587,7 @@ static void cfk_poll(uint32_t now, int silent)
     if (cfk_retry_ms && (int32_t)(now - cfk_retry_ms) < 0)
         return;
     cfk_retry_ms = 0;
-    for (part = 0; part < 3u; part++) {
+    for (part = 0; part < CF_NSP; part++) {
         int s;
         cfk_build(part, &cfk_rec);
         if (cfk_rec.check != cfk_seen[part]) {
@@ -588,6 +598,8 @@ static void cfk_poll(uint32_t now, int silent)
             continue;
         s = cfk_store_for(part);
         if (s < 0) {
+            if (!cfk_own[part])
+                continue;
             if (!cfk_full[part]) {
                 cfk_full[part] = 1;
                 cf_message("8 pattern sounds tweaked:\nSAVE one to keep this");
@@ -605,7 +617,7 @@ static void cfk_poll(uint32_t now, int silent)
     }
     for (st = 0; st < CFK_NST; st++) {
         quiet = silent && now - cfk_changed_ms[0] >= CF_SET_QUIET_MS && now - cfk_changed_ms[1] >= CF_SET_QUIET_MS &&
-                now - cfk_changed_ms[2] >= CF_SET_QUIET_MS;
+                now - cfk_changed_ms[2] >= CF_SET_QUIET_MS && now - cfk_changed_ms[3] >= CF_SET_QUIET_MS;
         if (cfk_st[st].drop) {                    /* ("not tweaked") */
             memset(&cfk_rec, 0, sizeof cfk_rec);
             cfk_rec.magic = CFK_MAGIC;
@@ -630,7 +642,7 @@ static void cfk_poll(uint32_t now, int silent)
 static void cfk_flush(void)
 {
     uint32_t part;
-    for (part = 0; part < 3u; part++) {
+    for (part = 0; part < CF_NSP; part++) {
         int s;
         cfk_build(part, &cfk_rec);
         if (cfk_rec.edited && (s = cfk_store_for(part)) >= 0 && cfk_rec.check != cfk_st[s].saved)

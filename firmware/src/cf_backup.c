@@ -320,7 +320,7 @@ static uint32_t crb_commit(void)
     }
     if (id >= CFB_TWK) {                             /* a tweaked pattern sound: read in at the restart */
         const cfk_rec_t *r = (const cfk_rec_t *)raw;
-        if (len && !(cfk_valid(r, r->part) && r->part < 3u && (!r->edited || (r->pat1 && r->pat1 <= SQ_NPAT))))
+        if (len && !(cfk_valid(r, r->part) && r->part >= 1u && r->part < CF_NSP && (!r->edited || (r->pat1 && r->pat1 <= SQ_NPAT))))
             return 2;
         if (st_save(crb_obj(id), raw, len))
             return 4;

@@ -194,90 +194,6 @@ static void cf_env_fmt(char *b, int k, uint32_t val)
     str_cpy(b + str_len(b), unit, 4);
 }
 
-/* ENV k of a part set to what is heard (val as cf_env_val gives it): the nearest the engine can do */
-static void cf_env_set_val(uint32_t part, int k, uint32_t val)
-{
-    if (cfe_fm6(part)) {
-        uint8_t v[FP_SIZE + 1u], tmp[FP_OP];
-        uint32_t alg, op;
-        int r = 0;
-        memcpy(v, fm6_patch[part], FP_SIZE + 1u);
-        if (k == 2) {
-            r = (int)clamp((int32_t)((val * 99u + 50u) / 100u), 0, 99);
-        } else {                                       /* a time: the rate whose time is nearest (time falls as the
-                                                        * rate rises) */
-            int lo = 0, hi = 99, seg = k == 3 ? 3 : k;
-            const uint8_t *m = cfe_fm6_main(v);
-            uint32_t t_lo, t_hi;
-            memcpy(tmp, m, FP_OP);
-            while (lo < hi) {
-                int mid = (lo + hi) / 2;
-                tmp[CFE_FM6_BYTE[k]] = (uint8_t)mid;
-                if (k == 1)
-                    tmp[FP_R1 + 2] = (uint8_t)mid;
-                if (cfe_blocks_ms10(cfe_fm6_blocks(tmp, seg)) > val)
-                    lo = mid + 1;
-                else
-                    hi = mid;
-            }
-            r = lo;
-            if (r > 0) {                               /* the one below may be nearer */
-                tmp[CFE_FM6_BYTE[k]] = (uint8_t)r;
-                if (k == 1)
-                    tmp[FP_R1 + 2] = (uint8_t)r;
-                t_lo = cfe_blocks_ms10(cfe_fm6_blocks(tmp, seg));
-                tmp[CFE_FM6_BYTE[k]] = (uint8_t)(r - 1);
-                if (k == 1)
-                    tmp[FP_R1 + 2] = (uint8_t)(r - 1);
-                t_hi = cfe_blocks_ms10(cfe_fm6_blocks(tmp, seg));
-                if (t_hi - val < val - t_lo)
-                    r--;
-            }
-        }
-        alg = v[FP_ALG] & 31u;
-        for (op = 1; op <= 6u; op++)
-            if (fm6_carrier(alg, op)) {
-                uint8_t *o = &v[(6u - op) * FP_OP];
-                o[CFE_FM6_BYTE[k]] = (uint8_t)r;
-                if (k == 1)
-                    o[FP_R1 + 2] = (uint8_t)r;
-            }
-        fm6_put_patch(part, v, 0);
-        return;
-    }
-    {
-        int32_t raw = 0, i;
-        if (k == 2)
-            raw = (int32_t)((val * 127u + 50u) / 100u);
-        else                                           /* the table rises: the first entry not shorter, or the one
-                                                        * before it when nearer */
-            for (i = 0; i < 128; i++) {
-                raw = i;
-                if (TIME_MS_X10[i] >= val) {
-                    if (i && val - TIME_MS_X10[i - 1] < TIME_MS_X10[i] - val)
-                        raw = i - 1;
-                    break;
-                }
-            }
-        raw = clamp(raw, 0, 127);
-        if (cfe_va(part) && cfe_deep(part)) {
-            cfe_deep(part)->set(&trk[part], 10u, (uint32_t)k, raw);
-        } else {
-            static const uint8_t P[4] = {P_ATK, P_DEC, P_SUS, P_REL};
-            fm1_irq_off();
-            trk[part].p[P[k]] = (int16_t)raw;
-            fm1_irq_on();
-        }
-    }
-}
-
-/* ENV linked (chord + bass): the bass's envelope is the chord's, as near as its engine can make it */
-static void cf_env_follow(void)
-{
-    int k;
-    for (k = 0; k < 4; k++)
-        cf_env_set_val(CF_PART_BASS, k, cf_env_val(CF_PART_CHORD, k));
-}
 
 /* ----------------------------------------------------------------- EDIT --- */
 /* a page column: what it edits and how it shows */
@@ -323,13 +239,13 @@ static const char *const CFE_SEC_KEY[CFE_NSEC] = {"OP1", "OP2", "OP3", "OP4", "O
 static const uint8_t CFE_VA_SEC[CFE_NSEC][2] = {{0, 2}, {2, 2}, {4, 2}, {6, 2}, {8, 2}, {10, 8}, {18, 6}, {24, 8}};
 static const char *const CFE_VA_KEY[CFE_NSEC] = {"OS1", "OS2", "OS3", "OS4", "FLT", "ENV", "LFO", "MOD"};
 
-/* the LAYER's sound has one page more, its last (the last section's, after the engine's own): Glide, the sound's
- * voice. VOICE poly / mono / legato / unison, GLIDE its own glide (portamento: voice.c, TIME mode), PRIORITY the note
- * mono keeps; saved with the sound (the owner, 2026-10-19: a glide of the LAYER's own). The chords and the bass have
- * none: the keys' player plays them polyphonic (cf_sound.c cf_part_voice) and glides them with HOME's GLIDE */
+/* a track's sound (LOW, MID, HIGH) has one page more, its last (the last section's, after the engine's own): Glide,
+ * the sound's voice. VOICE poly / mono / legato / unison, GLIDE its own glide (portamento: voice.c, TIME mode),
+ * PRIORITY the note mono keeps; saved with the sound (the owner, 2026-10-19: a glide of the LAYER's own). HOME's has
+ * none: the keys' player plays it polyphonic (cf_sound.c cf_part_voice) and glides it with HOME's GLIDE */
 static uint32_t cfe_npages(uint32_t part, uint32_t sec)
 {
-    uint32_t g = part == CF_PART_LAYER && sec == CFE_NSEC - 1u;
+    uint32_t g = part != CF_PART_HOME && sec == CFE_NSEC - 1u;
     if (cfe_fm6(part))
         return (sec < 6u ? 6u : sec == 6u ? 2u : 3u) + g;   /* (GLO: Voice, LFO, LFO 2, the LAYER's Glide) */
     if (cfe_va(part))
@@ -338,7 +254,7 @@ static uint32_t cfe_npages(uint32_t part, uint32_t sec)
 }
 static int cfe_glide_pg(uint32_t part, uint32_t sec, uint32_t pg)
 {
-    return part == CF_PART_LAYER && (cfe_fm6(part) || cfe_va(part)) && sec == CFE_NSEC - 1u &&
+    return part != CF_PART_HOME && (cfe_fm6(part) || cfe_va(part)) && sec == CFE_NSEC - 1u &&
            pg + 1u == cfe_npages(part, sec);
 }
 static uint32_t cfe_glide_ms(int g)              /* voice.c glide_set's TIME: 1 + g^2 / 8 control blocks */

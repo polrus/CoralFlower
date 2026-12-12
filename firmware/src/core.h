@@ -21,7 +21,9 @@
 #define CR_CPU1 0                /* ChoralRoot's bass part on the second core (cr_cpu1.h, docs/DUALCORE.md): choralroot.c
                                   * and the emulator set 1; felucca.c, tests/hostsim.c and tests/regress.c build without */
 #endif
-#define NPART 4                  /* synth parts: tracks 1..4 */
+#ifndef NPART
+#define NPART 4                  /* synth parts: tracks 1..4 (CoralFlower 0.8: five, coralflower.c) */
+#endif
 #define NTRK NPART               /* tracks (the formats and the protocol count these): every track is a part */
 #ifndef CF_NTAIL
 #define CF_NTAIL 0u              /* tracks after the parts that only sound (CoralFlower 0.5: one, the tail, cf_sound.c:

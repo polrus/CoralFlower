@@ -238,7 +238,7 @@ static void sq_bar_notes(const sq_pat_t *p, uint32_t trk, int rb, int on)
             }
             sq_runner(x0, end >= b1 ? SQG_X1 + 2 : sq_u_x(end - b0) - 1, y + SQG_GND, cx, n, k, s1 <= b1);
         }
-        sq_flower(x0, y, w0, trk == SQ_LAYER ? 3 : trk == SQ_BASS, k, 0);
+        sq_flower(x0, y, w0, trk == SQ_HIGH ? 3 : trk == SQ_LOW, k, 0);
     }
     sq_dim = 0;
 }
@@ -305,7 +305,7 @@ static void sq_play_marks(const sq_pat_t *p, uint32_t trk)
 /* step i's name ("Cmaj7"), a bass step's note ("C2"), as it plays (sqv) */
 static void sq_ev_name(const sq_pat_t *p, uint32_t i, char *b)
 {
-    if (p->ev[i].trk == SQ_BASS || sqv.mask[i] == 1u) {
+    if (sqv.mask[i] == 1u) {
         char a[4];
         cf_pc_name(sqv.note0[i] % 12u, &cu_spell, a);
         str_cpy(b, a, 4);
@@ -355,7 +355,7 @@ static void draw_sq_track(void)
         else if (i >= 0)
             sq_ev_name(p, (uint32_t)i, c);
         else
-            str_cpy(c, squ.trk == SQ_BASS ? "play a note" : "play a chord", sizeof c);
+            str_cpy(c, "play a chord", sizeof c);
     }
     if (cf_sn.sq_on && cf_sn.sq_rec == squ.trk && cf_sn.sq_pat == squ.pat) {   /* a take into this track: where
                                                   * it is, not "play a chord" (that is the frame's step writing) */
@@ -434,7 +434,7 @@ static void sq_track_icon(int x, int y, uint32_t trk, sq_ink_t k)
     static const char *const STAR[11] = {"..bbc......", ".bcccd.....", ".ccdcd.....", "..cdd......", "...h..bbc..",
                                          "ih.h.bcccd.", ".ihh..cdd..", "...h.i.h.i.", "...h..ihi..", "...h...h...",
                                          "...i...i..."};   /* (two roses) */
-    sq_sprite(x, y, trk == SQ_DRUMS ? DAISIES : trk == SQ_BASS ? BUD : trk == SQ_LAYER ? STAR : FLOWER, 11, 11, k);
+    sq_sprite(x, y, trk == SQ_DRUMS ? DAISIES : trk == SQ_LOW ? BUD : trk == SQ_HIGH ? STAR : FLOWER, 11, 11, k);
 }
 
 /* a track's bars in small: a dash for a step (its root's colour), a dot for a drum hit. Its own bars only, as wide as
@@ -548,8 +548,7 @@ static void draw_sq_tracks(void)
             continue;
         }
         if (!has) {
-            fb_text(&CF_FONT_UI, 92, ym - 6, r == SQ_BASS && !sq_empty(p) && sq_count(p, SQ_CHORDS) ?
-                    "follows the chords" : "empty", FL_INK3, 1);
+            fb_text(&CF_FONT_UI, 92, ym - 6, "empty", FL_INK3, 1);
             continue;
         }
         sq_track_strip(p, r, 92, ym, SQT_W);
@@ -750,10 +749,6 @@ static void draw_sq_help(void)
                                      "[ARP] arpeggio", "hold [EDIT], turn [SELECT]: move",
                                      "hold [OCT+], turn [SELECT]:", "   copy the bar there",
                                      "hold [REC]: undo last change", "[SAVE] back  [GLO] close", 0};
-    static const char *const BA[] = {"[SELECT] move the frame", "keys: write in the frame", "[SEL] clear the step",
-                                     "hold [EDIT], turn [SELECT]: move",
-                                     "hold [OCT+], turn [SELECT]:", "   copy the bar there",
-                                     "hold [REC]: undo last change", "[SAVE] back  [GLO] close", 0};   /* (no ARP) */
     static const char *const DR[] = {"upper keys: pick a drum", "lower keys: steps on / off",
                                      "[SELECT] bar  [PRESETS] the kit",   /* (no eraser line: "Стереть убрать, набор
                                                   * оставить", the owner, 2026-10-20) */
@@ -761,8 +756,7 @@ static void draw_sq_help(void)
                                      "hold [EDIT], [PRESETS]: a rhythm",   /* (0.6: cf_dmui.c; "turn" did not fit) */
                                      "REC on: upper keys are pads", "hold [REC]: undo last change",
                                      "[SAVE] back  [GLO] close", 0};
-    const char *const *l = cu.scr == SCR_SQ ? (squ.pat == SQ_SONGPG ? SO : TR) : squ.trk == SQ_DRUMS ? DR :
-                           squ.trk == SQ_BASS ? BA : NO;
+    const char *const *l = cu.scr == SCR_SQ ? (squ.pat == SQ_SONGPG ? SO : TR) : squ.trk == SQ_DRUMS ? DR : NO;
     int n = 0, i;
     while (l[n])
         n++;

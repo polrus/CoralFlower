@@ -1,20 +1,27 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 ChoralRoot FM-1 contributors (a fork of Felucca); CoralFlower contributors */
-/* CoralFlower: the sounds of the two parts (after ChoralRoot's cr_ui.c loaders).
+/* CoralFlower: the sounds of the parts (after ChoralRoot's cr_ui.c loaders).
  *
- * A list of sounds per part, across the engines: each engine's pool (cr_bank.c: INIT, the factory presets, the
- * user's) one after the other, the chord-worthy engines only, and of those the part's own (cf_ent_part: the chord
- * sounds, the basses). PRESETS turns the chord part through its list, SELECT (on HOME) the bass part through its. A load releases the part's notes (panic_req, the audio side) and keeps what is the part's
- * own: its level, pan and effect sends (cr_bank.c param_kept). Included after cr_bank.c (pools) and cf_out.c. */
+ * One list of sounds for every part, across the engines: each engine's pool (cr_bank.c: INIT, the factory presets,
+ * the user's) one after the other, the chord-worthy engines only (0.8, the owner: "в этих дорожках должна быть
+ * возможность выбирать любой абсолютно инструмент": a bass on HIGH, a pad on LOW; before, a chord list and a bass
+ * list). PRESETS on HOME turns HOME's sound, on the SEQUENCER the track's. A load releases the part's notes (panic_req,
+ * the audio side) and keeps what is the part's own: its level, pan and effect sends (cr_bank.c param_kept). Included
+ * after cr_bank.c (pools) and cf_out.c.
+ *
+ * The parts (0.8): HOME's sound, never recorded (0); the sequencer's LOW, MID and HIGH (1..3), any sound each; its
+ * DRUMS (4, the DRUM engine). No bass follows the chords any more */
 
-#define CF_PART_CHORD 0u
-#define CF_PART_BASS 1u
-#define CF_PART_LAYER 2u                         /* the sequencer's LAYER: a sound of its own, from the chord sounds */
-#define CF_PART_DRUMS 3u                         /* the sequencer's DRUMS (the DRUM engine) */
+#define CF_PART_HOME 0u
+#define CF_PART_LOW 1u
+#define CF_PART_MID 2u
+#define CF_PART_HIGH 3u
+#define CF_PART_DRUMS 4u
+#define CF_NSP 4u                                /* the parts that play a sound of the list: HOME, LOW, MID, HIGH */
 
 typedef struct { char name[13]; uint8_t engine, kind, fk, slot; uint16_t pos; } cf_snd_t;
-static cf_snd_t cf_snd[3];
-static uint8_t cf_snd_gen[3];                    /* each part's sound loads and saves: an edit belongs to one of them
+static cf_snd_t cf_snd[CF_NSP];
+static uint8_t cf_snd_gen[CF_NSP];                    /* each part's sound loads and saves: an edit belongs to one of them
                                                   * (cf_settings.c keeps a part's unsaved edits with the sound they were
                                                   * made on; another sound loaded, they are gone) */
 
@@ -43,10 +50,11 @@ static const char *cf_engine_name(uint32_t e)
     return ENGINES[e % NENGINES]->name;
 }
 
-/* whose a pool entry is: the chord part's (0), the bass part's (1), both (2: an engine's INIT, the start of a new
- * sound), or no one's (-1: a factory preset taken out of the lists). The factory presets by name: CF_BASS the bass
- * part's, CF_DROP no one's, the rest the chord part's; the user's by the part they were saved from (cr_bank.c cb_store
- * keeps a bass MONO, a chord sound POLY) */
+/* whose a pool entry was before 0.8: the chord part's (0), the bass part's (1), both (2: an engine's INIT, the start
+ * of a new sound), or no one's (-1: a factory preset taken out of the lists). The factory presets by name: CF_BASS the
+ * bass part's, CF_DROP no one's, the rest the chord part's; the user's by the part they were saved from (cr_bank.c
+ * cb_store keeps a bass MONO, a chord sound POLY). 0.8's one list takes every entry but no one's; the two old lists
+ * are rebuilt once, to read an older record's places in them (cf_snd_old_at) */
 typedef struct { uint8_t e; char name[13]; } cf_named_t;
 static const cf_named_t CF_BASS[] = {
     {ENGI_FM6, "BASS"}, {ENGI_FM6, "SOLID BASS"}, {ENGI_FM6, "SAW BASS"},
@@ -88,35 +96,33 @@ static int cf_ent_part(uint32_t e, uint32_t pos)
     return cf_fac_part(e, en.fk);
 }
 
-/* the lists, rebuilt when the user's sounds change (up_gen): (engine, pool position) per place */
-#define CF_LIST_MAX 160u
+/* the list, rebuilt when the user's sounds change (up_gen): (engine, pool position) per place */
+#define CF_LIST_MAX 256u
 typedef struct { uint8_t e, pos; } cf_ent_t;
-static struct { uint32_t gen; uint8_t ok; uint16_t n[2]; cf_ent_t at[2][CF_LIST_MAX]; } cf_lst;
+static struct { uint32_t gen; uint8_t ok; uint16_t n; cf_ent_t at[CF_LIST_MAX]; } cf_lst;
 static void cf_list_build(void)
 {
-    uint32_t i, pos, p;
+    uint32_t i, pos;
     if (cf_lst.ok && cf_lst.gen == up_gen)
         return;
     cf_lst.ok = 1;
     cf_lst.gen = up_gen;
-    cf_lst.n[0] = cf_lst.n[1] = 0;
+    cf_lst.n = 0;
     for (i = 0; i < CF_NENG; i++) {
         uint32_t e = CF_ENGINES[i], np = pool_count(e);
-        for (pos = 0; pos < np && pos < 256u; pos++) {
-            int w = cf_ent_part(e, pos);
-            for (p = 0; p < 2u; p++)
-                if ((w == 2 || w == (int)p) && cf_lst.n[p] < CF_LIST_MAX) {
-                    cf_lst.at[p][cf_lst.n[p]].e = (uint8_t)e;
-                    cf_lst.at[p][cf_lst.n[p]].pos = (uint8_t)pos;
-                    cf_lst.n[p]++;
-                }
-        }
+        for (pos = 0; pos < np && pos < 256u; pos++)
+            if (cf_ent_part(e, pos) >= 0 && cf_lst.n < CF_LIST_MAX) {
+                cf_lst.at[cf_lst.n].e = (uint8_t)e;
+                cf_lst.at[cf_lst.n].pos = (uint8_t)pos;
+                cf_lst.n++;
+            }
     }
 }
 static uint32_t cf_snd_count(uint32_t part)
 {
+    (void)part;
     cf_list_build();
-    return cf_lst.n[part & 1u];
+    return cf_lst.n;
 }
 static void cf_snd_at(uint32_t part, uint32_t idx, uint32_t *e, uint32_t *pos)
 {
@@ -126,8 +132,32 @@ static void cf_snd_at(uint32_t part, uint32_t idx, uint32_t *e, uint32_t *pos)
         *pos = 0;
         return;
     }
-    *e = cf_lst.at[part & 1u][idx % n].e;
-    *pos = cf_lst.at[part & 1u][idx % n].pos;
+    *e = cf_lst.at[idx % n].e;
+    *pos = cf_lst.at[idx % n].pos;
+}
+/* an older record's place idx in its list (lst 0: the chord sounds', 1: the basses'), as (engine, position): the
+ * lists before 0.8, walked once at the update */
+static void cf_snd_old_at(uint32_t lst, uint32_t idx, uint32_t *e, uint32_t *pos)
+{
+    uint32_t i, p, k = 0, first = 1;
+    *e = CF_ENGINES[0];
+    *pos = 0;
+    for (i = 0; i < CF_NENG; i++) {
+        uint32_t en = CF_ENGINES[i], np = pool_count(en);
+        for (p = 0; p < np && p < 256u; p++) {
+            int w = cf_ent_part(en, p);
+            if (w != 2 && w != (int)lst)
+                continue;
+            if (first || k == idx) {             /* (past the list's end: its first, as the old modulo nearly did) */
+                *e = en;
+                *pos = p;
+                first = 0;
+                if (k == idx)
+                    return;
+            }
+            k++;
+        }
+    }
 }
 static uint32_t cf_eng_ord(uint32_t e)
 {
@@ -141,8 +171,8 @@ static uint32_t cf_snd_index(uint32_t part, uint32_t e, uint32_t pos)
 {
     uint32_t i, n = cf_snd_count(part), o = cf_eng_ord(e);
     for (i = 0; i < n; i++) {
-        uint32_t oi = cf_eng_ord(cf_lst.at[part & 1u][i].e);
-        if (oi > o || (oi == o && cf_lst.at[part & 1u][i].pos >= pos))
+        uint32_t oi = cf_eng_ord(cf_lst.at[i].e);
+        if (oi > o || (oi == o && cf_lst.at[i].pos >= pos))
             break;
     }
     return i;
@@ -150,15 +180,12 @@ static uint32_t cf_snd_index(uint32_t part, uint32_t e, uint32_t pos)
 
 static void cf_part_voice(track_t *t, uint32_t part)
 {
-    /* the chords and the bass are polyphonic: the bass part for the octaver's second note (cf_play.c keeps the bass
-     * monophonic: a new bass note cuts the old one's release tail). The chord sound keeps its glide, HOME's GLIDE
-     * (0.5: the sound's own, cf_play.c cfp_glide_g), which glides the bass with it; the bass sound has none. The
-     * LAYER keeps the sound's voice and glide (cf_edit.c's Glide page, saved with the sound) */
-    if (part == CF_PART_LAYER)
+    /* HOME's chords are polyphonic, their glide HOME's GLIDE (the sound's own, cf_play.c cfp_glide_g). The
+     * sequencer's LOW, MID and HIGH keep the sound's voice and glide (cf_edit.c's Glide page, saved with the sound):
+     * a bass sound stays mono there */
+    if (part != CF_PART_HOME)
         return;
     t->p[P_VOICE] = V_POLY;
-    if (part == CF_PART_BASS)
-        t->p[P_GLIDE] = 0;                       /* (the chord sound's is HOME's GLIDE: cf_play.c cfp_glide_g) */
 }
 
 /* engine e's factory preset pi into part (the sound only, not the part's own parameters) */
@@ -193,7 +220,7 @@ static void cf_load_factory(uint32_t part, uint32_t e, uint32_t pi)
     str_cpy(cf_snd[part].name, pr->name, sizeof cf_snd[part].name);
 }
 
-/* the sequencer's drums (cf_seqp.c): part 3 on the DRUM engine, its kit (eng_drum.c's one preset). Power-on */
+/* the sequencer's drums (cf_seqp.c): part 4 on the DRUM engine, its kit (eng_drum.c's one preset). Power-on */
 static void cf_drums_init(void)
 {
     track_t *t = &trk[CF_PART_DRUMS];
@@ -297,7 +324,7 @@ static void cf_pool_load(uint32_t part, uint32_t e, uint32_t pos)
     cf_snd[part].fk = en.fk;
     cf_snd[part].slot = en.slot;
     cf_snd[part].pos = (uint16_t)pos;
-    cf_snd_gen[part % 3u]++;
+    cf_snd_gen[part % CF_NSP]++;
 }
 
 /* ------------------------------------------------------ a sound made ready ahead --- */
@@ -315,7 +342,7 @@ typedef struct {
     uint8_t blob[ENG_BLOB_MAX];
     cf_snd_t meta;
 } cf_stage_t;
-static cf_stage_t cf_stage[3];
+static cf_stage_t cf_stage[CF_NSP];              /* (by part; HOME's never: it is no pattern's) */
 
 /* place pos of engine e as part's sound, into s (the part itself untouched: what cf_pool_load and the engines'
  * track_loaded would make of it) */
@@ -370,11 +397,8 @@ static void cf_snd_build(uint32_t part, uint32_t e, uint32_t pos, cf_stage_t *s)
             s->p[P_E0 + i] = en->edit[i].def;
         str_cpy(s->meta.name, "INIT", sizeof s->meta.name);
     }
-    if (part != CF_PART_LAYER) {                 /* (cf_part_voice) */
+    if (part == CF_PART_HOME)                    /* (cf_part_voice) */
         s->p[P_VOICE] = V_POLY;
-        if (part == CF_PART_BASS)
-            s->p[P_GLIDE] = 0;
-    }
     s->blen = 0;
     d = ENGINES[eng_idx(s->engine)]->deep;
     if (d && d->blob_set && d->blob_size && d->blob_size <= ENG_BLOB_MAX) {
@@ -447,7 +471,7 @@ static void cf_snd_meta(uint32_t e, uint32_t pos, cf_snd_t *m)
  * stop first, here, before the pattern's own first notes (a release asked of events_block would come after them) */
 #if CF_NTAIL
 /* THE TAIL (core.h CF_NTAIL, the owner 2026-10-21: "Дозвучивает всегда"; 2026-10-22: "Одна дорожка", chord > Layer >
- * bass). At the bar line where a pattern's sound comes in (cf_stage_in, audio ISR), once the part's notes were let go:
+ * bass; 0.8: HOME > MID > HIGH > LOW). At the bar line where a pattern's sound comes in (cf_stage_in, audio ISR), once the part's notes were let go:
  * its voices, still ringing, move to trk[NTRK] with the sound they play (the track, its engine's state), and the part
  * takes the new sound with none, so the old sound rings out as itself, any engine to any. One tail: while it rings
  * with a part of a higher rank, a part changing at the same time lets its notes go as before; a part of the same or a
@@ -455,7 +479,7 @@ static void cf_snd_meta(uint32_t e, uint32_t pos, cf_snd_t *m)
  * VA voices twice an FM one's, though the two cost about the same: it would end every tail at once); the core's load
  * rules it: a new note on a tight core (over 70 %) takes one of its voices, an overload sheds them first (voice.c
  * voice_tail_yield, cf_fx.c SHED_FIRST). fx.c mixes it while it rings */
-static const uint8_t CF_TAIL_RANK[3] = {3u, 1u, 2u};   /* chord, bass, LAYER */
+static const uint8_t CF_TAIL_RANK[CF_NSP] = {4u, 1u, 3u, 2u};   /* HOME, LOW, MID, HIGH */
 static uint8_t cf_tail_part = 0xFFu;             /* whose sound rings there */
 static int cf_tail_rings(void)
 {
@@ -469,11 +493,11 @@ static void cf_tail_take(uint32_t part)
 {
     track_t *s = &trk[part], *d = &trk[NTRK];
     uint32_t i, any = 0;
-    if (part > 2u || s->xf_on || s->eng_req != s->engine)
+    if (part >= CF_NSP || s->xf_on || s->eng_req != s->engine)
         return;                                  /* (mid engine switch: its notes wait in xp_note, none ring) */
     for (i = 0; i < NVOICE; i++)
         any |= s->v[i].active && s->v[i].stage != 4u;
-    if (!any || (cf_tail_rings() && cf_tail_part < 3u && CF_TAIL_RANK[cf_tail_part] > CF_TAIL_RANK[part]))
+    if (!any || (cf_tail_rings() && cf_tail_part < CF_NSP && CF_TAIL_RANK[cf_tail_part] > CF_TAIL_RANK[part]))
         return;
     if (s->engine == ENGI_FM6) {                 /* the engine's state of the part, into the tail's slot */
         memcpy(&eng_state[ENG_STATE_NPART].fm6, &eng_state[part].fm6, sizeof eng_state[0].fm6);
@@ -520,7 +544,7 @@ static void cf_tail_take(uint32_t part)
 static void cf_stage_in(uint32_t pat)
 {
     uint32_t part, i;
-    for (part = 0; part < 3u; part++) {
+    for (part = 1u; part < CF_NSP; part++) {     /* (the sequencer's: LOW, MID, HIGH) */
         cf_stage_t *s = &cf_stage[part];
         track_t *t = &trk[part];
         const eng_deep_t *d;
@@ -588,7 +612,7 @@ static int cf_snd_find(uint32_t part, uint32_t e, const char *name)
 static void cf_snd_resync(void)
 {
     uint32_t p;
-    for (p = 0; p < 3u; p++) {
+    for (p = 0; p < CF_NSP; p++) {
         cf_snd_t *s = &cf_snd[p];
         uint32_t e = s->engine % NENGINES;
         if (s->kind == PK_USER && up_used(s->slot))
@@ -640,7 +664,7 @@ static int cf_snd_save(uint32_t part, int as_new, const char *name)
     cf_snd[part].fk = (uint8_t)cb_bound(k);
     up_name(k, cf_snd[part].name);
     cf_snd_resync();
-    cf_snd_gen[part % 3u]++;                     /* (its edits are in the saved sound now) */
+    cf_snd_gen[part % CF_NSP]++;                 /* (its edits are in the saved sound now) */
     return 0;
 }
 
@@ -660,21 +684,20 @@ static uint32_t cf_snd_save_index(uint32_t part, int as_new)
  * a flash error */
 static int cf_snd_delete(uint32_t part)
 {
-    uint32_t k = cf_snd[part].slot, pos[3], n, q;
-    uint8_t other[3];
+    uint32_t k = cf_snd[part].slot, pos[CF_NSP], n, q;
+    uint8_t other[CF_NSP];
     if (cr_safe)
         return -3;
-    if (part > 2u || cf_snd[part].kind != PK_USER || !up_used(k))
+    if (part >= CF_NSP || cf_snd[part].kind != PK_USER || !up_used(k))
         return -1;
-    for (q = 0; q < 3u; q++) {                       /* (the other parts that play the same user sound: chord, bass,
-                                                  * the LAYER) */
+    for (q = 0; q < CF_NSP; q++) {                   /* (the other parts that play the same user sound) */
         pos[q] = cf_snd_pos(q);
         other[q] = (uint8_t)(q != part && cf_snd[q].kind == PK_USER && cf_snd[q].slot == k);
     }
     if (up_put(k, 0))
         return 2;
     trk[part].user = 0;
-    for (q = 0; q < 3u; q++)
+    for (q = 0; q < CF_NSP; q++)
         if (q == part || other[q]) {
             trk[q].user = 0;
             n = cf_snd_count(q);                     /* (the lists again: up_gen moved) */
@@ -683,9 +706,9 @@ static int cf_snd_delete(uint32_t part)
     cf_snd_resync();
     return 0;
 }
-/* would a delete give the part a factory preset back (its own: in the part's list)? */
+/* would a delete give the part a factory preset back (one in the list)? */
 static int cf_snd_delete_restores(uint32_t part)
 {
     uint32_t f = cf_snd[part].kind == PK_USER ? cb_bound(cf_snd[part].slot) : PF_NONE;
-    return f != PF_NONE && cf_fac_part(cf_snd[part].engine, f) == (int)(part == CF_PART_LAYER ? CF_PART_CHORD : part);
+    return f != PF_NONE && cf_fac_part(cf_snd[part].engine, f) >= 0;
 }

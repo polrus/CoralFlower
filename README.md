@@ -29,17 +29,21 @@ Sornyak.
   root. In the Side layout, a few keys on the left pick the type and the rest play roots. Lock mode keeps the chord
   type you tapped, so you don't have to hold its key. A new FM-1 starts in Top with Lock; without Lock, a chord
   plays only while you hold its key.
-- **A bass part under your chords** (you can turn it off), with its own sound and range, plus an octaver that doubles each bass note.
 - **An arpeggiator** with nine patterns, including a strum like the one on the Orchid chord synth. It locks to the
   metronome or to an external MIDI clock.
-- **A sequencer** with eight patterns of chords, bass, drums and one more sound (the layer), and a song made of them.
-  REC on the main screen records what you play into a new pattern, after a count-in; while REC is held, the top line
-  says where it will record. GLOBAL > Record sets the count-in (off, one bar or two) and how the chords land
-  (on the steps, on eighths, or where you played them).
+- **A sequencer** with eight patterns and a song made of them. Each pattern has four tracks, top to bottom: HIGH,
+  MID, LOW and DRUMS. HIGH, MID and LOW each play any sound from the one list (by default LOW a bass, MID an FM
+  organ, HIGH a soft lead) and record chords and notes as the main screen plays them, each with its own ARP.
+  PRESETS on a track changes that track's sound in that pattern only. REC works on the SEQUENCER's screens only:
+  pick a track and press REC; after a count-in it records what you play. GLOBAL > Record sets the count-in (off, one
+  bar or two) and how the chords land (on the steps, on eighths, or where you played them).
+- **HOME is an instrument of its own**, a fifth one that is never recorded: its sound and its PRESETS are its own,
+  whatever plays. Pressing HOME during a take ends the take and keeps it; PLAY on HOME plays the last pattern.
+- **ENV, EDIT and SAVE** work on the sound of the place you opened them from: HOME's sound from HOME, the track's sound
+  in that pattern from the SEQUENCER. The top line says whose sound it is.
 - **Six effects** in an order you choose: filter, drive, chorus, phaser, delay and reverb.
 - **About 60 sounds** from two synth engines, virtual analogue and FM: pads, keys, strings and basses. Many pads
-  change slowly on their own. Chords and basses have separate lists. Every sound has an editor, and you can save your
-  own.
+  change slowly on their own. Every sound has an editor, and you can save your own.
 - **The torch** (the Top layout). A small round yellow moose sits on a hill at night and shines a torch into the
   stars; the beam swings slowly and moths drift up it. Butterflies wander round it in a loose cloud, near and far,
   more of them for each track of the playing pattern that has something recorded. Their wings beat on the beat, the
@@ -55,10 +59,10 @@ Sornyak.
 - **The start.** A comet falls into the meadow and leaves a glowing crater, and the title drops in letter by letter
   with a sound of its own (GLOBAL > Display > BOOT SND turns it off). The interface colours to choose from follow
   the title's letters.
-- **Live over a pattern.** While a pattern plays, HOME's keys and PRESETS play a sound of their own on the Layer, so
-  the pattern's chords keep theirs; REC there records you into the pattern's Layer track.
-- **MIDI over USB.** The chords, the bass and the sequencer's Layer and Drums go out on four channels you set. The
-  FM-1 follows an external MIDI clock or sends its own.
+- **Live over a pattern.** While a pattern plays, HOME's keys and PRESETS play HOME's own sound over it; the pattern's
+  tracks keep theirs.
+- **MIDI over USB.** HOME and the sequencer's HIGH, MID, LOW and DRUMS go out on five channels you set (GLOBAL >
+  Channels). The FM-1 follows an external MIDI clock or sends its own.
 
 <table>
   <tr>
@@ -69,7 +73,7 @@ Sornyak.
   <tr>
     <td><img src="docs/images/fm-voice.png" width="260" alt="The FM editor: the algorithm's operators"></td>
     <td><img src="docs/images/arp.png" width="260" alt="ARPEGGIO: the pattern as a little piano roll"></td>
-    <td><img src="docs/images/take.png" width="260" alt="A take being recorded into a new pattern's Chords track"></td>
+    <td><img src="docs/images/take.png" width="260" alt="A take being recorded into a pattern's track"></td>
   </tr>
 </table>
 

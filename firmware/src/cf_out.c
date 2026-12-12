@@ -2,8 +2,9 @@
  * Copyright (C) 2026 ChoralRoot FM-1 contributors (a fork of Felucca); CoralFlower contributors */
 /* CoralFlower: the audio side's glue (after ChoralRoot's cr_out.c).
  *
- *   part 0 CHORD  <- the chord player (cf_play.c): the chord sound (PRESETS)
- *   part 1 BASS   <- the bass of the chord: the bass sound (SELECT)
+ *   part 0 HOME          <- the chord player (cf_play.c): HOME's sound (PRESETS on HOME); never recorded
+ *   parts 1, 2, 3 LOW, MID, HIGH <- the sequencer's tracks (cf_seqp.c), and the keys while a track is in the frame
+ *   part 4 DRUMS         <- the sequencer's drums, the drum machine's rhythms
  *
  * Everything here runs in the audio ISR: cf_audio_block() is called at the top of every CTL-sample block, before
  * fx.c renders it (the mix_block shim in coralflower.c / emu_firmware.h). It drains the events the UI posted
@@ -675,10 +676,9 @@ typedef struct {
     uint32_t sq_lane_t[SQ_NLANE];   /* .. each drum's last hit */
     uint8_t sq_rec, sq_next;     /* .. a take's track (0xFF none); the pattern coming in next (0xFF none) */
     uint32_t sq_cin;             /* .. count-in ticks left */
-    uint8_t sq_ckey, sq_lkey;    /* .. the chord, the layer sounding: its root key (0xFF), its buttons */
-    uint16_t sq_cbtns, sq_lbtns;
-    uint8_t sq_dn, sq_dnote[6], sq_droot, sq_dsingle, sq_dser, sq_bn, sq_bass[2];   /* .. the CHORDS track's chord
-                                  * for HOME (cf_seqp.c sqp.dn ..), the bass sounding */
+    uint8_t sq_tkey[SQ_NSYN];    /* .. each of HIGH, MID, LOW sounding: its root key (0xFF), its buttons */
+    uint16_t sq_tbtns[SQ_NSYN];
+    uint8_t sq_dn, sq_dnote[6], sq_droot, sq_dsingle, sq_dser;   /* .. the chord for HOME (cf_seqp.c sqp.dn ..) */
     uint16_t sq_dmask;
     uint8_t dm_on, dm_r, dm_next, dm_bar, dm_rin;   /* the drum machine: a rhythm plays, which, the next, its bar;
                                   * REC in the SEQUENCER waits for its bar line (pattern + 1) */
@@ -731,10 +731,10 @@ static void cf_snapshot(void)
     }
     for (i = 0; i < SQ_NLANE; i++)
         cf_sn.sq_lane_t[i] = sqp.lane_t[i];
-    cf_sn.sq_ckey = sqp.on && sqp.n ? sqp.ckey : 0xFFu;
-    cf_sn.sq_cbtns = sqp.on && sqp.n ? sqp.cbtns : 0u;
-    cf_sn.sq_lkey = sqp.on && sqp.ln ? sqp.lkey : 0xFFu;
-    cf_sn.sq_lbtns = sqp.on && sqp.ln ? sqp.lbtns : 0u;
+    for (i = 0; i < SQ_NSYN; i++) {
+        cf_sn.sq_tkey[i] = sqp.on && sqp.tn[i] ? sqp.tkey[i] : 0xFFu;
+        cf_sn.sq_tbtns[i] = sqp.on && sqp.tn[i] ? sqp.tbtns[i] : 0u;
+    }
     cf_sn.sq_dn = sqp.on ? sqp.dn : 0u;
     for (i = 0; i < 6u; i++)
         cf_sn.sq_dnote[i] = sqp.dnote[i];
@@ -742,9 +742,6 @@ static void cf_snapshot(void)
     cf_sn.sq_dmask = sqp.dmask;
     cf_sn.sq_dsingle = sqp.dsingle;
     cf_sn.sq_dser = sqp.dser;
-    cf_sn.sq_bn = sqp.on ? sqp.nb : 0u;
-    cf_sn.sq_bass[0] = sqp.bass[0];
-    cf_sn.sq_bass[1] = sqp.bass[1];
     cf_sn.dm_on = dmp.on;
     cf_sn.dm_r = dmp.r;
     cf_sn.dm_next = dmp.next;

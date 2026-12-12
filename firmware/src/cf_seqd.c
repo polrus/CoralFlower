@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * CoralFlower: the sequencer's patterns and song (the data; the SEQUENCER screens edit it).
  *
- * A pattern is 1..8 bars of four tracks, as FL Studio's: CHORDS (chords on the chord sound), BASS (single notes on
- * the bass sound; empty, the bass follows the chords as it does under the hands), LAYER (chords or notes, whatever
- * the keys play, on a sound of its own: part 2) and DRUMS (eight lanes of hits). A bar is a row of steps, each
+ * A pattern is 1..8 bars of four tracks, as FL Studio's: HIGH, MID and LOW (0.8, the owner: chords or notes,
+ * whatever the keys play, each on a sound of its own, any sound: parts 3, 2, 1; before, CHORDS, BASS and LAYER) and
+ * DRUMS (eleven lanes of hits). The tracks are numbered as the SEQUENCER shows them, top to bottom. A bar is a row of steps, each
  * track's own count of them in each bar (the owner's mock-up: "one bar is one row", its STEPS its divisions; a bar of
  * 16ths can follow a bar of 8ths, the hats can run in 16ths over chords in 8ths): the grid the frame walks and new
  * steps go on, so many steps a beat (a bar of any metre is whole beats: the grid stays on them). What is written keeps
  * its time when the grid changes (the owner, 2026-10-19: STEPS turned after a take moved every note, and turned to 6
- * and back lost some): CHORDS / BASS / LAYER keep events (where in its bar a step starts and how long it lasts, in
+ * and back lost some): HIGH / MID / LOW keep events (where in its bar a step starts and how long it lasts, in
  * 1/24 of a beat, its notes). DRUMS keep a bit a step for each lane: their grid is fixed (the metronome's beats x 4,
  * the 16 lower keys; x 2 in a bar of more than 4 beats). The song is a row of patterns played in turn. Included by
  * cf_out.c (the audio side plays it; the UI edits it between blocks). */
@@ -19,9 +19,13 @@
 #define SQ_NLANE 11u                             /* drum lanes, one an upper key: kick, snare, clap, hat, open hat,
                                                   * three toms, rim, bell, crash (the owner, 2026-10-19: one tom, no
                                                   * rim shot, no crash was too few) */
-#define SQ_NEV 96u                               /* chord, bass and layer steps in a pattern */
+#define SQ_NEV 96u                               /* HIGH, MID and LOW steps in a pattern */
 #define SQ_SONG 32u                              /* patterns in the song */
-enum { SQ_CHORDS, SQ_BASS, SQ_LAYER, SQ_DRUMS, SQ_NTRK };
+enum { SQ_HIGH, SQ_MID, SQ_LOW, SQ_DRUMS, SQ_NTRK };
+#define SQ_NSYN 3u                               /* the tracks that play a sound: HIGH, MID, LOW */
+#define SQ_PART(t) ((t) < SQ_NSYN ? 3u - (uint32_t)(t) : 4u)   /* a track's part: HIGH 3, MID 2, LOW 1, DRUMS 4
+                                                  * (cf_sound.c CF_PART_*) */
+#define SQ_TRK_OF(part) ((part) >= 1u && (part) <= 3u ? 3u - (uint32_t)(part) : 0xFFu)   /* .. and back */
 
 /* time: 24 parts a beat (every count of steps a beat takes, 1 2 3 4 6 8, divides it), a bar the metronome's beats of
  * them (sq_beats: 2 .. 7; a bar's 96 parts were no grid for 5/4's and 7/4's 10 and 14 steps: CoralFlower, 2026-10-19).
@@ -32,12 +36,12 @@ static uint8_t sq_cin_bars = 1;                  /* a take's count-in, in bars (
 #define SQ_UB 24u
 #define SQ_U ((uint32_t)sq_beats * SQ_UB)
 typedef struct {
-    uint8_t trk, bar, pos, n;                    /* SQ_CHORDS / BASS / LAYER; the bar; where in it it starts (1/24 of a
+    uint8_t trk, bar, pos, n;                    /* SQ_HIGH / MID / LOW; the bar; where in it it starts (1/24 of a
                                                   * beat); notes */
     uint16_t len;                                /* how long it lasts (1/24 of a beat; on over the bar lines after) */
     uint16_t mask;                               /* the chord's pitch classes over the root (bit 0: the root) */
     uint8_t note[6];
-    uint8_t nb, bass[2];                         /* CHORDS: the bass that sounded with it (played when BASS is empty) */
+    uint8_t nb, bass[2];                         /* (before 0.8: the bass that sounded with a CHORDS step; 0 since) */
     uint8_t root;                                /* the root's pitch class (its colour, its name) */
     uint8_t rootkey;                             /* the keys that wrote it (their lights show it; a pattern that follows
                                                   * the key plays what they play now): the root key, 0xFF */
@@ -68,7 +72,7 @@ typedef struct {
                                                   * a step, an MPC's 75 %). The drums' K2: their steps a bar stay the
                                                   * metronome's beats x 4, the 16 lower keys (STEPS there was "unusable,
                                                   * no way to tell how to use it": the owner, 2026-10-19) */
-    uint8_t arp;                                 /* bit t: track t (CHORDS, LAYER) is played by an arpeggiator (ARP in its
+    uint8_t arp;                                 /* bit t: track t (HIGH, MID, LOW) is played by an arpeggiator (ARP in its
                                                   * editor; in what was a padding byte after SWING: CFQ5 kept) */
     uint8_t mute;                                /* bit t: track t is silent in this pattern (K4 MUTE on the SEQUENCER;
                                                   * the owner, 2026-10-20: "мьютил дорожки на отдельных паттернах, не на
@@ -90,7 +94,9 @@ typedef struct {
 #define SQ_MUTE_OWN 0x80u
 
 /* all of it in one block, as flash keeps it (cf_sequi.c: six objects of it) */
-#define SQ_MAGIC 0x36514643u                     /* "CFQ6" (CFQ5: no drum levels, read in: sq_load; CFQ4: one first
+#define SQ_MAGIC 0x37514643u                     /* "CFQ7" (0.8: the tracks HIGH, MID, LOW, DRUMS, CFQ6's layout; its
+                                                  * CHORDS, BASS, LAYER are not read in: the owner, "Не переносить".
+                                                  * CFQ6: CFQ5 with drum levels; CFQ5: read in: sq_load; CFQ4: one first
                                                   * bar for every track; CFQ3: one count of bars; CFQ2: 1/96 of a bar,
                                                   * the drums at 1/48; CFQ1: positions in steps, a grid a bar) */
 #define SQ_MAGIC5 0x35514643u                    /* "CFQ5" */
@@ -174,7 +180,7 @@ static uint32_t sq_steps(const sq_pat_t *p, uint32_t trk, uint32_t b)
 
 static int sq_empty(const sq_pat_t *p) { return !p->bars; }
 
-/* a pattern written for the first time: 4 bars; chords, bass and layer 2 steps a beat (the owner's default: the
+/* a pattern written for the first time: 4 bars; HIGH, MID and LOW 2 steps a beat (the owner's default: the
  * metronome's beats x 2); the drums' grid is fixed (sq_dsteps); it follows the key */
 static void sq_fresh(sq_pat_t *p, uint32_t beats)
 {
@@ -200,7 +206,7 @@ static void sq_fresh(sq_pat_t *p, uint32_t beats)
     for (l = 0; l < SQ_NLANE; l++)
         p->dkit[l] = SQ_KIT_ORDER[0];
     for (b = 0; b < SQ_BARS; b++) {
-        p->steps[SQ_CHORDS][b] = p->steps[SQ_BASS][b] = p->steps[SQ_LAYER][b] = SQ_KDEF;
+        p->steps[SQ_HIGH][b] = p->steps[SQ_MID][b] = p->steps[SQ_LOW][b] = SQ_KDEF;
         p->steps[SQ_DRUMS][b] = 4;                   /* (not read: sq_dsteps) */
         for (l = 0; l < SQ_NLANE; l++)
             p->hit[l][b] = 0;
@@ -208,14 +214,13 @@ static void sq_fresh(sq_pat_t *p, uint32_t beats)
 }
 
 /* what step e plays under the chord settings g (HOME's KEY, SCALE, QUANTIZE, the buttons' forms): its keys pressed
- * again in the chord model c (its own algorithm and octave), the notes, root and bass they give now into *o. 0 when
- * it has no keys (then the notes as written stand) */
+ * again in the chord model c (its own algorithm and octave), the notes and root they give now into *o. 0 when it has
+ * no keys (then the notes as written stand) */
 static int sq_resolve(cf_chord_t *c, const sq_ev_t *e, const cf_chord_cfg_t *g, sq_ev_t *o)
 {
     cf_chord_cfg_t cfg = *g;
     const cf_chord_out_t *r = &c->out;
-    uint8_t nb[2];
-    int k, idx, m;
+    int k, idx;
     uint32_t i;
     if (e->rootkey >= CF_NKEYS)
         return 0;
@@ -229,24 +234,13 @@ static int sq_resolve(cf_chord_t *c, const sq_ev_t *e, const cf_chord_cfg_t *g, 
     if (!r->sounding || !r->n)
         return 0;
     *o = *e;
-    m = cfp_bass_notes_of(r, nb);
-    if (e->trk == SQ_BASS) {
-        o->n = 1;
-        o->note[0] = m ? nb[0] : r->note[0];
-        o->root = (uint8_t)(o->note[0] % 12u);
-        o->mask = 1;
-        o->nb = 0;
-        return 1;
-    }
     k = r->n > 6u ? r->n - 6 : 0;
     o->n = (uint8_t)(r->n - k);
     for (i = 0; i < o->n; i++)
         o->note[i] = r->note[k + (int)i];
     o->root = r->root_pc;
     o->mask = (uint16_t)(r->single ? 1u : r->mask & 0xFFFu);
-    o->nb = (uint8_t)m;
-    o->bass[0] = nb[0];
-    o->bass[1] = nb[1];
+    o->nb = 0;
     return 1;
 }
 

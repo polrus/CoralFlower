@@ -369,6 +369,10 @@ static const uint8_t TRK_DEF[NPART][3] = {
 #else
                                           {ENGI_FM6, 0, 0},           /* (no LOFI: FM6's first sound) */
 #endif
+#if NPART > 4
+                                          {ENGI_FM6, 0, 0},           /* (CoralFlower 0.8: a fourth sound before the
+                                                                       * drums) */
+#endif
 #if FELUCCA_DRUM
                                           {ENGI_DRUM, 0, 0}};
 #else

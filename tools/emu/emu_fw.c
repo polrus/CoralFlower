@@ -333,11 +333,12 @@ void emu_fw_dump(void)
     printf("  bass");
     for (i = 0; i < cf_sn.nb; i++)
         printf(" %u", (unsigned)cf_sn.bass[i]);
-    printf("\n  sounds: chord %s (%s) bass %s (%s)\n", cf_snd[0].name, cf_engine_name(cf_snd[0].engine), cf_snd[1].name,
-           cf_engine_name(cf_snd[1].engine));
-    for (i = 0; i < 2u; i++) {                   /* the two lists of sounds (cf_sound.c), the part's place in it */
+    printf("\n  sounds: home %s (%s) low %s (%s) mid %s (%s) high %s (%s)\n", cf_snd[0].name,
+           cf_engine_name(cf_snd[0].engine), cf_snd[1].name, cf_engine_name(cf_snd[1].engine), cf_snd[2].name,
+           cf_engine_name(cf_snd[2].engine), cf_snd[3].name, cf_engine_name(cf_snd[3].engine));
+    for (i = 0; i < 1u; i++) {                   /* the list of sounds (cf_sound.c, one for every part: 0.8) */
         uint32_t n = cf_snd_count(i), k, e, pos;
-        printf("  %s list (%u, at %u):", i ? "bass" : "chord", (unsigned)n, (unsigned)cf_snd_pos(i));
+        printf("  list (%u, home at %u):", (unsigned)n, (unsigned)cf_snd_pos(i));
         for (k = 0; k < n; k++) {
             cf_snd_at(i, k, &e, &pos);
             pool_name(e, pos, nm);
@@ -345,7 +346,7 @@ void emu_fw_dump(void)
         }
         printf("\n");
     }
-    for (i = 0; i < 3u; i++) {                   /* (the chords, the bass, CoralFlower's LAYER) */
+    for (i = 0; i < CF_NSP; i++) {               /* (HOME, LOW, MID, HIGH) */
         uint32_t n = 0, k;
         for (k = 0; k < NVOICE; k++)
             n += trk[i].v[k].active;
@@ -411,18 +412,20 @@ void emu_fw_dump(void)
         uint32_t k;
         printf("  kept: resume %02X (play: %s %u), edits", (unsigned)cs.resume, sqk.song ? "song from block" : "pattern",
                (unsigned)(sqk.song ? squ.slot : sqk.last));
-        for (k = 0; k < 3u; k++) {
+        for (k = 0; k < CF_NSP; k++) {
+            static const char *const PN[CF_NSP] = {"home", "low", "mid", "high"};
             cfk_build(k, &cfk_rec);
-            printf(" %s %s %c %08X", k == 0 ? "chord" : k == 1 ? "bass" : "layer", cfk_rec.edited ? "edited" : "-",
+            printf(" %s %s %c %08X", PN[k], cfk_rec.edited ? "edited" : "-",
                    cfk_own[k] ? (char)('A' + cfk_own[k] - 1) : 'H', (unsigned)cfk_rec.check);
         }
-        printf(" (owner H: HOME), chord attack %d", cf_env_get(0, 0));
+        printf(" (owner H: HOME), home attack %d", cf_env_get(0, 0));
         printf("\n  pattern sounds (current %c):", sq_cur_pat() < SQ_NPAT ? (char)('A' + sq_cur_pat()) : '-');
         for (k = 0; k < SQ_NPAT; k++) {
             uint32_t t;
-            for (t = 0; t < 3u; t++)
+            for (t = 0; t < SQ_NSYN; t++)
                 if (cfps.r[k][t].own)
-                    printf(" %c.%s=%s", (char)('A' + k), t == 0 ? "chords" : t == 1 ? "bass" : "layer", sq_snd_name(k, t));
+                    printf(" %c.%s=%s", (char)('A' + k), t == SQ_HIGH ? "high" : t == SQ_MID ? "mid" : "low",
+                           sq_snd_name(k, SQ_PART(t)));
         }
         {                                         /* the open pattern's frame and the framed track's chords */
             const sq_pat_t *p = sq_cur();

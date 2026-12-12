@@ -346,7 +346,6 @@ static void dm_sel(void)                         /* SEL: the rhythm's own KIT an
     if (dm_plays(r))
         cf_post(CFE_DRUM, 2, 0, dm_v(r));
 }
-static void sq_home_rec_r(uint32_t r, int counted);
 static void dm_page_play(void)                   /* PLAY in the drum machine */
 {
     if (sqk.on) {                                /* (taking: it is kept, and all stops) */
@@ -372,37 +371,6 @@ static int dm_home_play(void)
     dm_play(dm_cur());
     return 1;
 }
-/* REC there: under the rhythm playing (it goes into the new pattern from the bar it plays, no count-in), or, nothing
- * playing, under the rhythm chosen last (a bar counted in first). A pattern or the song playing: as before (1: done
- * here) */
-static int dm_home_rec(void)
-{
-    if (sqk.on || cf_sn.sq_rec != 0xFFu || cf_sn.sq_on)
-        return 0;
-    if (cf_sn.dm_on) {                           /* (its beat runs too: cf_sn.running) */
-        sq_home_rec_r(cf_sn.dm_r, 0);
-        return 1;
-    }
-    if (cf_sn.running || !dmr.last)
-        return 0;
-    dm_sig_for(dm_cur());
-    sq_home_rec_r(dm_cur(), 0);
-    return 1;
-}
-/* REC in the drum machine: always under the rhythm playing (else the one on screen), always after the count-in: what
- * plays stops, and the take and the rhythm begin together from its first bar (0.6.1, the owner: "нет, останавливаться
- * и потом отсчёт", "только когда в ритм машине"; on HOME a rhythm playing is still taken over at once) */
-static void dm_page_rec(void)
-{
-    if (sqk.on || cf_sn.sq_rec != 0xFFu) {
-        sq_home_rec();                           /* (a take under way: REC ends it, as everywhere) */
-        return;
-    }
-    if (!cf_sn.dm_on)
-        dm_sig_for(dm_cur());                    /* (a pattern or the song stops for the count-in: TIME SIG first) */
-    sq_home_rec_r(cf_sn.dm_on ? cf_sn.dm_r : dm_cur(), 1);
-}
-
 /* what PLAY on HOME plays now: a rhythm (1) or what the SEQUENCER keeps (0) */
 static void dm_chosen(int rhythm) { dmr.last = (uint8_t)(rhythm != 0); }
 
@@ -487,23 +455,6 @@ static uint32_t dm_plaque(char *b, uint32_t n)
 {
     b[0] = 0;
     dm_plaque_rhythm = 0;
-    if (cu.rec_hold && !cu.rec_fired && (cu.scr == SCR_HOME || cu.scr == SCR_SEQ) && !sqk.on &&
-        cf_sn.sq_rec == 0xFFu && !cf_sn.dm_rin) {   /* REC down, no take yet: where its release records (0.7: one
-                                                  * button did three things and HOME did not say which) */
-        int f = sq_home_live() ? -1 : sq_home_free();
-        if (sq_home_live()) {
-            str_cpy(b, "REC Layer ", n);
-            b[10] = (char)('A' + cf_sn.sq_pat % SQ_NPAT);
-            b[11] = 0;
-        } else if (f < 0) {
-            str_cpy(b, "REC: all 8 used", n);
-        } else {
-            str_cpy(b, "REC new ", n);
-            b[8] = (char)('A' + f);
-            b[9] = 0;
-        }
-        return DMP_RECIN;
-    }
     if (sqk.on && sqk.rolled) {                  /* a take from HOME or the drum machine: its bar of 8 */
         str_cpy(b, "REC ", n);
         kint(b + 4, (int)(sqk.nbar % SQ_BARS) + 1, "/8");

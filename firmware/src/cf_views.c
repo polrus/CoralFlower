@@ -241,34 +241,33 @@ static void view_display(int x0)
 /* ----------------------------------------------------- GLOBAL > MIDI --- */
 /* the unit, its USB cable, two lanes out of it: the chord part on its channel, the bass on its own; a note sent runs
  * along its lane. MIDI OUT Off: the lanes dark, cut */
-static uint32_t cv_mpulse[4][4];
-static uint8_t cv_mp_i[4], cv_m_onset, cv_m_nb;
-static uint32_t cv_m_sq[2];                      /* (the sequencer's LAYER and DRUMS: their last step seen) */
-/* GLO > MIDI and > Channels: the unit, four lanes out of it to the four channels (the chord, the bass, the
- * sequencer's LAYER and DRUMS), a pulse down a lane for each note that goes out; cut when MIDI OUT is off */
+#define CV_NLANE 5
+static uint32_t cv_mpulse[CV_NLANE][4];
+static uint8_t cv_mp_i[CV_NLANE], cv_m_onset;
+static uint32_t cv_m_sq[SQ_NTRK];                /* (the sequencer's tracks: their last step seen) */
+/* GLO > MIDI and > Channels: the unit, five lanes out of it to the five channels (HOME, the sequencer's HIGH, MID,
+ * LOW and DRUMS: the knobs' order), a pulse down a lane for each note that goes out; cut when MIDI OUT is off */
 static void view_midi(int x0)
 {
-    static const char *const NM[4] = {"CHORD", "BASS", "LAYER", "DRUMS"};
+    static const char *const NM[CV_NLANE] = {"HOME", "HIGH", "MID", "LOW", "DRUMS"};
     int ym = VIEW_Y + 32, xa = x0 + 54, xb = x0 + 160, p, i;
-    int on = cs.midi_out, chs = cu.page[SCR_GLO] == 2u;
-    uint8_t ch[4];
+    int on = cs.midi_out, chs = cu.page[SCR_GLO] == 2u || cu.page[SCR_GLO] == 3u;
+    uint8_t ch[CV_NLANE];
     ch[0] = cs.ch_chord;
-    ch[1] = cs.ch_bass;
-    ch[2] = cs.ch_layer;
-    ch[3] = cs.ch_drums;
-    if (cf_sn.onset != cv_m_onset) {            /* a chord began: one pulse down its lane, one down the bass's */
+    ch[1] = cs.ch_layer;
+    ch[2] = cs.ch_mid;
+    ch[3] = cs.ch_bass;
+    ch[4] = cs.ch_drums;
+    if (cf_sn.onset != cv_m_onset) {            /* the keys played: a pulse down the lane of the part they play */
+        uint32_t l = cfp_cfg.cpart >= CF_PART_LOW && cfp_cfg.cpart <= CF_PART_HIGH ? 4u - cfp_cfg.cpart : 0u;
         cv_m_onset = cf_sn.onset;
-        cv_mpulse[0][cv_mp_i[0]++ & 3u] = cu.now ? cu.now : 1u;
-        if (cf_sn.nb)
-            cv_mpulse[1][cv_mp_i[1]++ & 3u] = cu.now ? cu.now : 1u;
-    } else if (cf_sn.nb && cf_sn.bass[0] != cv_m_nb) {
-        cv_mpulse[1][cv_mp_i[1]++ & 3u] = cu.now ? cu.now : 1u;
+        cv_mpulse[l][cv_mp_i[l]++ & 3u] = cu.now ? cu.now : 1u;
     }
-    cv_m_nb = cf_sn.nb ? cf_sn.bass[0] : 0u;
-    for (p = 0; p < 2; p++)                      /* the sequencer's LAYER, DRUMS: a step that sounded */
-        if (cf_sn.sq_lit_t[SQ_LAYER + p] != cv_m_sq[p]) {
-            cv_m_sq[p] = cf_sn.sq_lit_t[SQ_LAYER + p];
-            cv_mpulse[2 + p][cv_mp_i[2 + p]++ & 3u] = cu.now ? cu.now : 1u;
+    for (p = 0; p < (int)SQ_NTRK; p++)           /* the sequencer's tracks: a step that sounded (HIGH, MID, LOW, DRUMS:
+                                                  * lanes 1..4) */
+        if (cf_sn.sq_lit_t[p] != cv_m_sq[p]) {
+            cv_m_sq[p] = cf_sn.sq_lit_t[p];
+            cv_mpulse[1 + p][cv_mp_i[1 + p]++ & 3u] = cu.now ? cu.now : 1u;
         }
     /* the unit */
     fb_rbox(x0 + 12, ym - 15, 36, 30, 3, cf_panel(2));
@@ -286,8 +285,8 @@ static void view_midi(int x0)
         fb_text_c(&CF_FONT_MICRO, x0 + 30, ym - 26, "CLOCK OUT", on ? C_ACC(1) : FL_INK3, 1);
         fb_rect(x0 + 28, ym - 19, 4, 4, lit && on ? C_ACC(0) : FL_BG3);
     }
-    for (p = 0; p < 4; p++) {                    /* four lanes 18 px apart, their names on them */
-        int lane = ym - 27 + p * (chs ? 18 : 15), mid = (xa + xb) / 2;   /* (MIDI: closer, NOTES IN's lines below) */
+    for (p = 0; p < CV_NLANE; p++) {             /* five lanes 14 px apart, their names on them */
+        int lane = ym - 28 + p * (chs ? 14 : 12), mid = (xa + xb) / 2;   /* (MIDI: closer, NOTES IN's lines below) */
         uint8_t c = on ? (p ? FL_INK2 : C_ACC(1)) : FL_BG3;
         char b[8];
         fb_line(x0 + 48, ym, xa, lane, c);
@@ -307,7 +306,8 @@ static void view_midi(int x0)
             }
         fb_text_halo(&CF_FONT_UI, xa + 6, lane - 6, NM[p], on ? FL_INK2 : FL_INK3, FL_BG, 1);
         fb_rbox(xb, lane - 7, 46, 14, 3, on ? cf_panel(2) : cf_panel(1));
-        if (chs)                                 /* (Channels: the knob over each, K1..K4) */
+        if (chs && (cu.page[SCR_GLO] == 2u ? p < 4 : p == 4))   /* (Channels: the knob over each, K1..K4; the
+                                                  * second page K1 DRUMS) */
             fb_rframe(xb, lane - 7, 46, 14, C_ACC(1));
         str_cpy(b, "CH ", sizeof b);
         kint(b + 3, ch[p] + 1, 0);
@@ -320,9 +320,9 @@ static void view_midi(int x0)
             str_cpy(l1, "Every key plays a root.", sizeof l1);
             str_cpy(l2, "Chord types: on the FM-1", sizeof l2);
         } else if (cs.notes_in == CF_NI_DIRECT) {
-            str_cpy(l1, "Chord sound ch ", sizeof l1);
+            str_cpy(l1, "HOME ch ", sizeof l1);
             kint(l1 + str_len(l1), cs.ch_chord + 1, 0);
-            str_cpy(l1 + str_len(l1), ", bass ch ", 11);
+            str_cpy(l1 + str_len(l1), ", LOW ch ", 10);
             kint(l1 + str_len(l1), cs.ch_bass + 1, 0);
             str_cpy(l2, "Note by note, like a synth", sizeof l2);
         } else {
@@ -444,7 +444,7 @@ static void view_play(int x0)
     int yb = VIEW_Y + 34, ye = VIEW_Y + 60, eh = 20, pk = eh * cs.vel / 127, sus = pk * 5 / 8;
     int a1 = mid - gap / 2, b0 = mid + gap / 2;
     {
-        uint32_t gms = trk[CF_PART_CHORD].p[P_GLIDE] > 0 ? cfe_glide_ms(trk[CF_PART_CHORD].p[P_GLIDE]) : 0u;
+        uint32_t gms = trk[CF_PART_HOME].p[P_GLIDE] > 0 ? cfe_glide_ms(trk[CF_PART_HOME].p[P_GLIDE]) : 0u;
         gl = gms ? 6 + (int)(gms > 1000u ? 1000u : gms) * 24 / 1000 : 0;
     }
     /* the roll: 2 px a semitone */
@@ -488,53 +488,6 @@ static void view_play(int x0)
 }
 
 /* ------------------------------------------------------------- BASS --- */
-/* the bass's wave, as wide as its octave makes it (an octave up: twice the cycles), as tall as its LEVEL, the
- * octaver's an octave over it; moving and bright while the bass sounds, still while it does not, a flat line when it
- * is Off. Under it, where it sits: the keys, the chord's notes and the bass's */
-static uint8_t cv_bass_mark(int n)
-{
-    int i;
-    for (i = 0; i < cf_sn.nb; i++)
-        if (n == cf_sn.bass[i])
-            return C_ACC(0);
-    for (i = 0; i < cf_sn.n; i++)
-        if (n == cf_sn.note[i])
-            return FL_INK2;
-    return 0;
-}
-static void view_bass(int x0)
-{
-    int ym = VIEW_Y + 24, w = 192, xa = x0 + 12, amp = 22 * cs.bass_level / 127, live = cf_sn.nb > 0, py = VIEW_Y + 50;
-    int32_t cyc = 512 << (cs.bass_oct + 2) >> 2;           /* -2: half a cycle .. +2: eight */
-    uint32_t ph = live ? cu.now * 2600000u * (uint32_t)(cs.bass_oct + 3) : 0u;
-    fb_hline(xa, ym, w, FL_BG3);
-    if (!cs.bass_on) {
-        const sq_pat_t *p = &sq_st.pat[cf_sn.sq_pat % SQ_NPAT];
-        fb_text_c(&CF_FONT_UI, xa + w / 2, ym - 16, "the bass is off", FL_INK3, 1);
-        if (cf_sn.sq_on && sq_own(p, SQ_BASS) && !((p->mute >> SQ_BASS) & 1u)) {
-            char b[32];                        /* a playing pattern's Bass row plays on under Off (its own MUTE stops
-                                                * it): said here, so Off never seems broken (the owner, 0.6-rc2) */
-            str_cpy(b, "Pattern ? Bass row plays", sizeof b);
-            b[8] = (char)('A' + cf_sn.sq_pat % SQ_NPAT);
-            draw_chip_text_c(ym + 3, b, FL_INK2);
-            draw_chip_text_c(ym + 16, "mute: [SEQ] [SEQ] Bass, K4", FL_INK2);
-            py += 7;                           /* (the keys a little lower, under the two lines) */
-        }
-    } else {
-        if (cs.octaver)
-            draw_wave(xa, ym, w, amp / 2 + 1, cyc * 2, ph * 2u, 0, live ? FL_INK2 : FL_INK3, 1);
-        draw_wave(xa, ym, w, amp ? amp : 1, cyc, ph, 0, live ? C_ACC(0) : C_ACC(2), 0);
-    }
-    draw_piano(x0 + 108 - 35 * 5 / 2, py, 24, 5, 5, 12, cv_bass_mark);
-    {                                          /* the octaves under the keys */
-        int o;
-        for (o = 0; o < 5; o++) {
-            char b[3] = {'C', (char)('1' + o), 0};
-            fb_text_c(&CF_FONT_MICRO, piano_cx(x0 + 108 - 35 * 5 / 2, 24, 5, 24 + 12 * o), py + 14, b, FL_INK3, 1);
-        }
-    }
-}
-
 /* EDIT > Glide (every sound's last page): one note sliding to the next, the slide as wide as the time it takes, and
  * what the VOICE does */
 static void view_glide(int x0)
@@ -1231,7 +1184,7 @@ static void view_sel(int x0)
     n = off ? 1 : cf_voice(base, mask, f->inv < 0 ? 0 : f->inv, note);
     if (off)
         note[0] = (uint8_t)base;
-    bass_pc = off ? -1 : cf_bass_pc(tonic, mask, f->bass);
+    bass_pc = -1;                                /* (0.8: no bass under the chords, no K4 BASS) */
     cv_sel_n = (uint8_t)n;
     for (i = 0; i < n; i++)
         cv_sel_note[i] = note[i];

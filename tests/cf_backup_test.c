@@ -212,7 +212,7 @@ int main(void)
     CHECK(t_find(50) && !t_find(50)->size && t_find(55) && !t_find(55)->size, "LIST: no patterns stored yet");
 
     /* ---- content: a user sound, the settings, a loop ---- */
-    CHECK(cf_snd_save(CF_PART_CHORD, 1, "BACKUP TEST") == 0, "a chord sound saved as new");
+    CHECK(cf_snd_save(CF_PART_HOME, 1, "BACKUP TEST") == 0, "a chord sound saved as new");
     cs.bpm = 95;
     CHECK(cf_settings_write(0) == 1, "the settings written");
     cs.bpm = 96;
@@ -225,10 +225,10 @@ int main(void)
               "the newest settings are changes in the log on its entry 0 (entry %u, changes %u)", st_cur_e,
               st_cur_d);                                 /* .. them whole, GET reads one piece) */
     }
-    fm1_irq_off();                                   /* the bass sound edited, not SAVEd (LIST writes it) */
-    trk[CF_PART_BASS].p[P_REL] = (int16_t)(trk[CF_PART_BASS].p[P_REL] == 77 ? 78 : 77);
+    fm1_irq_off();                                   /* HOME's sound edited, not SAVEd (LIST writes it) */
+    trk[CF_PART_HOME].p[P_REL] = (int16_t)(trk[CF_PART_HOME].p[P_REL] == 77 ? 78 : 77);
     fm1_irq_on();
-    cf_edited(CF_PART_BASS);
+    cf_edited(CF_PART_HOME);
     make_loop(40, 1);
     sq_st.song.n = 3;                                /* patterns and a song, not saved yet (LIST writes them) */
     sq_st.song.pat[0] = 2, sq_st.song.pat[1] = 7, sq_st.song.pat[2] = 2;
@@ -238,8 +238,8 @@ int main(void)
     CHECK(t_list() == 0, "LIST");
     for (i = 0, k = 0; i < nman; i++) k += man[i].size != 0;
     CHECK(t_find(6)->size && t_find(30)->size && t_find(31)->size, "LIST: the bank, the settings and the loop hold data");
-    CHECK(t_find(57)->size == sizeof(cfk_rec_t) && t_find(56)->size == 0 && t_find(58)->size == 0,
-          "LIST wrote the bass sound's edit (57: %u B), the chord and the LAYER have none", t_find(57)->size);
+    CHECK(t_find(56)->size == sizeof(cfk_rec_t) && t_find(57)->size == 0 && t_find(58)->size == 0,
+          "LIST wrote HOME's sound's edit (56: %u B), the other two stores have none (0.8)", t_find(56)->size);
     CHECK(!sq_dirty && t_find(50)->size == SQ_CHUNK && t_find(55)->size == sq_chunk_len(5) && sq_chunk_len(5),
           "LIST wrote the sequencer's change: its six objects hold the store (%u .. %u B)", t_find(50)->size, t_find(55)->size);
     for (i = 0; i < nman; i++)
@@ -268,8 +268,8 @@ int main(void)
     {                                                /* the sound is back in the chord list */
         uint32_t e, pos, found = 0;
         char nm[13];
-        for (i = 0; i < cf_snd_count(CF_PART_CHORD); i++) {
-            cf_snd_at(CF_PART_CHORD, i, &e, &pos);
+        for (i = 0; i < cf_snd_count(CF_PART_HOME); i++) {
+            cf_snd_at(CF_PART_HOME, i, &e, &pos);
             pool_name(e, pos, nm);
             found |= !strcmp(nm, "BACKUP TEST");
         }
@@ -283,18 +283,18 @@ int main(void)
               !memcmp(&h, &h0, sizeof h) && st_read(st_at, &r, sizeof r) == 0 && st_at == st_sector(CF_SET_OBJ, h.slot) + 256u &&
               r.s.bpm == 97, "restored where 0.4.1 reads it: the header at the copy's start, the record at 256");
     }
-    {                                                /* the restart: the bass's edit back on its sound */
-        int16_t rel = trk[CF_PART_BASS].p[P_REL];
-        cfk_on[CF_PART_BASS] = 0;
-        cu.edited[CF_PART_BASS] = 0;
+    {                                                /* the restart: HOME's edit back on its sound */
+        int16_t rel = trk[CF_PART_HOME].p[P_REL];
+        cfk_on[CF_PART_HOME] = 0;
+        cu.edited[CF_PART_HOME] = 0;
         fm1_irq_off();
-        trk[CF_PART_BASS].p[P_REL] = 0;
+        trk[CF_PART_HOME].p[P_REL] = 0;
         fm1_irq_on();
         cfk_load();                              /* (the stores read in; each part takes its tweak as it loads) */
-        cfk_take(CF_PART_CHORD, 0);
-        cfk_take(CF_PART_BASS, 0);
-        CHECK(cfk_on[CF_PART_BASS] && cu.edited[CF_PART_BASS] && trk[CF_PART_BASS].p[P_REL] == rel && !cfk_on[CF_PART_CHORD],
-              "the restored edit put back on the bass at the restart (REL %d)", trk[CF_PART_BASS].p[P_REL]);
+        cfk_take(CF_PART_HOME, 0);
+        cfk_take(CF_PART_LOW, 0);
+        CHECK(cfk_on[CF_PART_HOME] && cu.edited[CF_PART_HOME] && trk[CF_PART_HOME].p[P_REL] == rel && !cfk_on[CF_PART_LOW],
+              "the restored edit put back on HOME's sound at the restart (REL %d)", trk[CF_PART_HOME].p[P_REL]);
     }
     memset(&sq_st, 0, sizeof sq_st);                 /* the restart: the sequencer read in from flash */
     sq_load();
@@ -326,14 +326,14 @@ int main(void)
         CHECK(t_list() == 0 && t_find(50)->crc == crc_before, "nothing written by the refused sequencer PUTs");
     }
     {
-        obj_t *e = t_find(57);
+        obj_t *e = t_find(56);
         uint32_t crc_before = e->crc;
-        CHECK(t_put(56, e->bytes, e->size, e->crc) == 2, "the bass's edit as the chord's (56): 2");
+        CHECK(t_put(57, e->bytes, e->size, e->crc) == 2, "HOME's edit as another store's (57): 2");
         e->bytes[0] ^= 0x55;
-        CHECK(t_put(57, e->bytes, e->size, st_crc32(e->bytes, e->size)) == 2, "an edit of another magic: 2");
+        CHECK(t_put(56, e->bytes, e->size, st_crc32(e->bytes, e->size)) == 2, "an edit of another magic: 2");
         e->bytes[0] ^= 0x55;
-        CHECK(t_put(57, e->bytes, 100, st_crc32(e->bytes, 100)) == 1, "an edit of another length: 1");
-        CHECK(t_list() == 0 && t_find(57)->crc == crc_before, "nothing written by the refused edit PUTs");
+        CHECK(t_put(56, e->bytes, 100, st_crc32(e->bytes, 100)) == 1, "an edit of another length: 1");
+        CHECK(t_list() == 0 && t_find(56)->crc == crc_before, "nothing written by the refused edit PUTs");
     }
     {                                                /* a sequencer restore alone locks too: RAM does not go over it */
         obj_t *q = t_find(55);
@@ -387,12 +387,12 @@ int main(void)
         if (free0 >= 0) {
             const sq_pat_t *p = &sq_st.pat[free0];
             for (i = 0; i < p->nev; i++)
-                if (p->ev[i].trk == SQ_CHORDS) {
+                if (p->ev[i].trk == SQ_MID) {
                     nchords++;
                     CHECK(p->ev[i].n >= 3 && p->ev[i].bar == nchords - 1u && p->ev[i].len >= 90u,
                           "chord %u: %u notes, bar %u, %u long", nchords, p->ev[i].n, p->ev[i].bar + 1u, p->ev[i].len);
                 }
-            CHECK(nchords == 2 && p->tb[SQ_CHORDS] == 2 && p->follow, "two chords, 2 bars, following the key");
+            CHECK(nchords == 2 && p->tb[SQ_MID] == 2 && p->follow, "two chords, 2 bars, following the key");
         }
         CHECK(st_load(OBJ_CFLOOP, z, sizeof z) == 16 && !z[0] && !z[1] && !z[2] && !z[3], "the loop left flash");
         memset(&sq_st, 0, sizeof sq_st);

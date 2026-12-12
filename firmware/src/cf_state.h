@@ -7,7 +7,7 @@ enum {
     SCR_HOME = 0,  /* HOME: play mode */
     SCR_SEL,       /* SEL: the chord editor */
     SCR_ENV,       /* ENV: the envelope */
-    SCR_BASS,      /* LFO: the bass editor */
+    SCR_BASS,      /* LFO: the bass editor (0.8: no bass follows the chords; the screen is not opened) */
     SCR_EDIT,      /* EDIT: the sound editor */
     SCR_GLO,       /* GLO: global settings */
     SCR_FX,        /* FX: effects */
@@ -56,19 +56,21 @@ typedef struct {
     uint16_t glide_ms;           /* HOME K4 */
     uint8_t glide_always;        /* GLO > Play: Always (from the last chord too) or Legato (held chords only) */
     uint8_t vel;                 /* the fixed velocity */
-    uint8_t bass_on, octaver;
-    int8_t bass_oct;
-    uint8_t bass_level;          /* the bass part's P_LEVEL */
+    uint8_t level_mid;           /* the sequencer's MID's P_LEVEL (0.8; the BASS screen's on / off before: CF_SET_08) */
+    uint8_t ch_mid;              /* GLO > Channels: MID out on MIDI, 0..15 (0.8; the OCTAVER before) */
+    int8_t rsv_oct;              /* (the bass's OCTAVE before 0.8: unused) */
+    uint8_t level_low;           /* the sequencer's LOW's P_LEVEL (part 1: the bass part's before 0.8) */
     uint8_t metro_level, beats;  /* SEQ: level 0..100, time signature (beats a bar) */
     uint16_t bpm;
     uint8_t accent;              /* the interface colour: a CF_THEMES index */
-    uint8_t env_link;            /* ENV edits the chord and the bass part together */
-    uint8_t midi_out, ch_chord, ch_bass;
+    uint8_t env_link;            /* (ENV edited the chord and the bass part together: unused since 0.8) */
+    uint8_t midi_out, ch_chord, ch_bass;   /* .. HOME's channel, LOW's (GLO > Channels) */
     uint8_t lights;              /* key lights: 0 played only, 1 + the scale */
     uint8_t click;               /* the metronome's sound (cf_out.c CF_CLICKS) */
     uint8_t backdrop;            /* what is behind the plant (FL_BD_*, GLO > Display) */
     cf_fx_t fx;                  /* the effects chain: its order, what is on, the values (FX; cf_fx.c) */
-    uint16_t snd[2];             /* the parts' sounds: indices in the one row (cf_sound.c) */
+    uint16_t snd[2];             /* HOME's sound, LOW's (a pattern's LOW that has none of its own): indices in the one
+                                  * row (cf_sound.c; before 0.8 the chord sounds' row and the basses': CF_SET_08) */
     /* (new fields go here, at the end: cf_settings.c reads an older, shorter record and keeps the defaults past it) */
     uint8_t retrig;              /* a chord changed under held keys (GLO > Play > RETRIG): CF_RT_WAIT a chord button
                                   * there waits for the next root key, another root moves the sounding voices with no
@@ -91,14 +93,16 @@ typedef struct {
                                   * "Новая настройка IN CH"; a Digitakt's other tracks played chords, GitHub #2) */
     uint8_t clock_in;            /* GLO > MIDI > CLOCK: 0 Off; 1 In, MIDI clock's pulses run the beat; 2 Out, the unit sends its beat as MIDI clock */
     uint8_t boot_sound;          /* GLO > Display > BOOT SOUND: the chime with the intro */
-    uint8_t level_chord, level_layer, level_drums;   /* the parts' P_LEVEL (the sequencer's tracks, K1; the bass's:
-                                                      * bass_level) */
-    uint16_t snd_layer;          /* the LAYER's sound (part 2): its index in the chord sounds' row; 0xFFFF: the default */
-    uint8_t ch_layer, ch_drums;  /* GLO > Channels: the sequencer's LAYER and DRUMS out on MIDI, 0..15 */
+    uint8_t level_home, level_high, level_drums;   /* the parts' P_LEVEL: HOME's, the sequencer's HIGH and DRUMS (K1
+                                                      * there; MID's level_mid, LOW's level_low) */
+    uint16_t snd_layer;          /* HIGH's sound (a pattern's HIGH that has none of its own; the LAYER's before 0.8):
+                                  * its index in the row; 0xFFFF: the default */
+    uint8_t ch_layer, ch_drums;  /* GLO > Channels: the sequencer's HIGH and DRUMS out on MIDI, 0..15 */
     uint8_t seq_hint;            /* the SEQUENCER's hints shown once (0.4, cf_sequi.c SQH_*): bit 0 after the first
                                   * take from HOME, bit 1 HOME after it, bit 2 the first track opened by EDIT. Bits 3-6
                                   * since 0.7, GLO > Record (the record has no byte left; 0 in them is the behaviour
-                                  * before, so an older record reads as it was): CF_REC_CIN and CF_REC_Q */
+                                  * before, so an older record reads as it was): CF_REC_CIN and CF_REC_Q. Bit 7 since
+                                  * 0.8: CF_SET_08 */
     uint8_t resume;              /* what PLAY on HOME plays after a power-on (0.4.2, the owner: "Как оставил";
                                   * cf_sequi.c sq_home_poll): CF_RESUME_ON | pattern 0..7, or CF_RESUME_ON |
                                   * CF_RESUME_SONG | the block the song's frame is on; 0 none. In what was the record's
@@ -116,6 +120,10 @@ typedef struct {
 #define CF_REC_SET(s, sh, v) ((s)->seq_hint = (uint8_t)(((s)->seq_hint & ~(3u << (sh))) | ((uint32_t)(v) & 3u) << (sh)))
 #define CF_REC_CIN_SH 3
 #define CF_REC_Q_SH 5
+/* cs.seq_hint's bit 7: the record is 0.8's (the tracks LOW, MID, HIGH): level_mid and ch_mid hold what they say, the
+ * sounds' indices are in the one row. Without it (an older record), cf_settings.c gives the two their defaults and
+ * cf_ui.c cf_ui_init reads the old rows' places once */
+#define CF_SET_08 0x80u
 
 static cf_set_t cs;
 
@@ -125,10 +133,10 @@ static void cs_defaults(cf_set_t *s)
     s->glide_ms = 0;
     s->glide_always = 0;              /* Legato: a glide between held chords only */
     s->vel = 100;
-    s->bass_on = 1;
-    s->octaver = 0;
-    s->bass_oct = 0;
-    s->bass_level = 96;
+    s->level_mid = 104;                          /* (params.c P_LEVEL's own) */
+    s->ch_mid = 3;                               /* (channel 4) */
+    s->rsv_oct = 0;
+    s->level_low = 96;
     s->metro_level = 0;
     s->beats = 4;
     s->bpm = 100;
@@ -152,12 +160,12 @@ static void cs_defaults(cf_set_t *s)
     s->mark = CF_SET_MARK05;
     s->in_ch = CF_INCH_ALL;                      /* (nothing goes quiet after an update: every channel, as 0.5) */
     s->boot_sound = 1;
-    s->level_chord = s->level_layer = 104;       /* (params.c P_LEVEL's own) */
+    s->level_home = s->level_high = 104;         /* (params.c P_LEVEL's own) */
     s->level_drums = 104;
     s->snd_layer = 0xFFFFu;
     s->ch_layer = 2;                             /* (channel 3) */
     s->ch_drums = 9;                             /* (channel 10: General MIDI's drums) */
-    s->seq_hint = 0;
+    s->seq_hint = CF_SET_08;
     s->resume = 0;
 }
 
@@ -167,8 +175,8 @@ typedef struct {
     uint8_t page[SCR_N];         /* each screen's page (SELECT / PRESETS) */
     uint8_t sel_btn;             /* SEL: the chord button being edited */
     uint8_t edit_sec;            /* EDIT: the section (OP1..OP6, PIT, GLO) */
-    uint8_t edit_part;           /* EDIT: the sound edited, 0 chord 1 bass */
-    uint8_t env_tgt;             /* ENV: 0 chord + bass, 1 chord, 2 bass, 3 the sequencer's LAYER */
+    uint8_t edit_part;           /* EDIT: the part whose sound is edited (cf_sound.c CF_PART_*: HOME, LOW, MID, HIGH) */
+    uint8_t env_tgt;             /* (ENV's target before 0.8: unused, ENV edits the part in hand, env_part) */
     uint8_t fx_pos;              /* FX: the selected place in the chain */
     uint8_t arp_on;              /* the arpeggiator plays (K1 on the ARP page; since 0.5 as it was at the power-off:
                                   * cs.arp_keep) */
@@ -196,9 +204,10 @@ typedef struct {
     uint32_t frames;
     uint32_t idle_ms;            /* since the last touch */
     uint8_t upd_left, upd_stub;  /* the update gesture's countdown (cf_shim.c cr_update_poll) */
-    uint8_t edited[3];           /* a part's sound changed since it was loaded (SAVE keeps it): chord, bass, layer */
+    uint8_t edited[CF_NSP];      /* a part's sound changed since it was loaded (SAVE keeps it): HOME, LOW, MID, HIGH */
+    uint8_t pop_part;            /* POP_SOUND: whose sound it names */
 } cf_ui_t;
-enum { POP_NONE, POP_SOUND_CHORD, POP_SOUND_BASS, POP_ALGO, POP_OCTAVE, POP_MSG, POP_SOUND_LAYER };
+enum { POP_NONE, POP_SOUND, POP_ALGO, POP_OCTAVE, POP_MSG };
 static cf_ui_t cu;
 
 /* the plant */
