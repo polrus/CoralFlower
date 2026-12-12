@@ -668,17 +668,18 @@ static void sq_copy_pattern(uint32_t from, uint32_t to)
     sq_st.pat[to] = sq_st.pat[from];
     {                                            /* (its own sounds with it, tweaked or not: 0.5) */
         uint32_t t;
-        for (t = 0; t < 3u; t++) {
-            int st = cfk_find(from + 1u, t);
+        for (t = 0; t < SQ_NSYN; t++) {          /* (refs by track, tweaks by the track's part: 0.8) */
+            uint32_t part = SQ_PART(t);
+            int st = cfk_find(from + 1u, part);
             cfps.r[to][t] = cfps.r[from][t];
-            cfk_drop(to + 1u, t);
+            cfk_drop(to + 1u, part);
             if (st >= 0 && st_load(cfk_obj((uint32_t)st), &cfk_rec, sizeof cfk_rec) == (int)sizeof cfk_rec &&
-                cfk_valid(&cfk_rec, t) && cfk_rec.edited) {
-                uint8_t keep = cfk_own[t];
+                cfk_valid(&cfk_rec, part) && cfk_rec.edited) {
+                uint8_t keep = cfk_own[part];
                 int to_st;
-                cfk_own[t] = (uint8_t)(to + 1u);   /* (a free store for the copy's owner) */
-                to_st = cfk_store_for(t);
-                cfk_own[t] = keep;
+                cfk_own[part] = (uint8_t)(to + 1u);   /* (a free store for the copy's owner) */
+                to_st = cfk_store_for(part);
+                cfk_own[part] = keep;
                 cfk_rec.pat1 = (uint8_t)(to + 1u);
                 cfk_rec.check = cfs_fnv(&cfk_rec, (uint32_t)__builtin_offsetof(cfk_rec_t, check));
                 if (to_st < 3 || cfk_write((uint32_t)to_st, &cfk_rec, 0u) != 0)

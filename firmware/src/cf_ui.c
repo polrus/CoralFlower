@@ -1755,7 +1755,7 @@ static void cf_feed_plant(uint32_t dt)
 static int cf_editing_part(void) { return cu.scr == SCR_EDIT ? (int)cu.edit_part : -1; }
 static void cf_edited(uint32_t part)
 {
-    if (part < 3u) {
+    if (part < CF_NSP) {
         cu.edited[part] = 1;
         cfk_on[part] = 1;                        /* (kept over a power-off: cf_settings.c) */
         cfk_gen[part] = cf_snd_gen[part];

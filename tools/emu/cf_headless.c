@@ -251,9 +251,10 @@ int main(int argc, char **argv)
             web_dump();
             for (c = 0x90u; c <= 0x9Fu; c++)
                 on += mo_count[c];
-            printf("  midi out: clock F8 %u, start FA %u, stop FC %u, notes on %u (ch 1 %u, 2 %u, 3 %u, 10 %u)\n",
+            printf("  midi out: clock F8 %u, start FA %u, stop FC %u, notes on %u (ch 1 %u, 2 %u, 3 %u, 4 %u, 10 %u)\n",
                    (unsigned)mo_count[0xF8], (unsigned)mo_count[0xFA], (unsigned)mo_count[0xFC], (unsigned)on,
-                   (unsigned)mo_count[0x90], (unsigned)mo_count[0x91], (unsigned)mo_count[0x92], (unsigned)mo_count[0x99]);
+                   (unsigned)mo_count[0x90], (unsigned)mo_count[0x91], (unsigned)mo_count[0x92], (unsigned)mo_count[0x93],
+                   (unsigned)mo_count[0x99]);
         } else if (!strcmp(cmd, "wav")) {
             if (!strcmp(a, "on") && !wav) {
                 char p[512];
