@@ -93,9 +93,9 @@ const GUARD_CASES = [                            // ChoralRoot's tests/install_t
 const MOD_OPEN = '<script type="module">';
 const modSrc = html.slice(html.indexOf(MOD_OPEN) + MOD_OPEN.length, html.indexOf("</script>", html.indexOf(MOD_OPEN)));
 const links = html.match(/<link\s[^>]*>/gi) || [];   // the site's own files only: the icons, the font, site.css
-ok(count(html, MOD_OPEN) === 1 && count(html, "<script") === 4 && !/<script[^>]*\ssrc=/.test(html) &&
+ok(count(html, MOD_OPEN) === 1 && count(html, "<script") === 3 && !/<script[^>]*\ssrc=/.test(html) &&
    links.every((l) => /href="(?:[a-z0-9-]+\/)?[a-zA-Z0-9.-]+"/.test(l) && !/:\/\//.test(l)) && html.includes('<link rel="stylesheet" href="site.css">'),
-  "page: the module script, the Support script, the page script and the .js flag; links only to this site (site.css, the icons, the font)");
+  "page: the module script, the page script and the .js flag; links only to this site (site.css, the icons, the font)");
 const imports = [...modSrc.matchAll(/^import \{([^}]*)\} from "([^"]+)";$/gm)].map((m) => ({ names: m[1].split(",").map((s) => s.trim()).filter(Boolean), from: m[2] }));
 ok(imports.map((i) => i.from).join() === "./fm1pkg.js,./fm1ota.js,./fm1backup.js" && count(modSrc, "import ") === 3,
   "page: imports ./fm1pkg.js, ./fm1ota.js, ./fm1backup.js (the same folder, relative)");
@@ -107,27 +107,22 @@ ok(!missingExports.length, `page: every imported name is exported by its module$
 ok(/<title>Sornyak[^<]*FM-1<\/title>/.test(html) && /<html lang="en">/.test(html) && count(html, "<h1") === 1, "page: title, lang, one h1");
 for (const [f, at] of [["fonts/DepartureMono.woff", "Departure Mono"], ["fonts/InterTight-400.woff", "Inter Tight"], ["fonts/InterTight-600.woff", "Inter Tight"]])
   ok(existsSync(join(HERE, f)) && css.includes(`url("${f}")`) && css.includes(`font-family: "${at}"`), `site.css: the font ${f}, from this site`);
-ok(html.includes('class="brand"') && html.includes('<span class="brand-a">Sorn</span><span class="brand-b">yak</span>') &&
-   ["#features", "#garden", "#safety", "#faq", "play/"].every((h) => html.includes(`<a href="${h}">`)) &&
-   ["../#features", "../#garden", "../#safety", "../#faq"].every((h) => emu.includes(`<a href="${h}">`)) && emu.includes('<a href="./" aria-current="page">Play</a>'),
+const NAME = '<span class="sy-title sy-title--sm"><i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></span>';
+ok(html.includes('class="brand"') && html.includes(NAME) && emu.includes(NAME) &&
+   ["#what", "#install-how", "#faq", "#friends", "play/"].every((h) => html.includes(`<a href="${h}"`)) &&
+   ["../#what", "../#install-how", "../#faq", "../#friends"].every((h) => emu.includes(`<a href="${h}">`)) && emu.includes('<a href="./" aria-current="page">Play</a>'),
    "page: the Sornyak name and the same five links on both pages (four sections, Play)");
 for (const [name, h] of [["web/index.html", html], ["tools/emu/web/index.html", emu]]) {
   const markup = h.replace(/<script[\s\S]*?<\/script>/g, "");
-  const raw = (markup.match(/(?<!&)#[0-9a-fA-F]{3,8}\b/g) || []).filter((c) => !/^#110A02$/i.test(c));   // (theme-color: the bg token's value)
+  const raw = (markup.match(/(?<!&)#[0-9a-fA-F]{3,8}\b/g) || []).filter((c) => !/^#08112E$/i.test(c));   // (theme-color: the bg token's value)
   const styles = [...markup.matchAll(/style="([^"]*)"/g)].map((m) => m[1]).filter((v) => !/^--[a-z-]+: var\(--[a-z0-9-]+\)$/.test(v));
   ok(!/<style/.test(h) && !raw.length && !styles.length && h.includes(name === "web/index.html" ? '<link rel="stylesheet" href="site.css">' : '<link rel="stylesheet" href="../site.css">'),
     `${name}: its look from site.css only (no <style>, no raw colour, style= only sets a token)${raw.length ? " " + raw : ""}${styles.length ? " " + styles : ""}`);
 }
-{
-  const cut = (s, a, b) => { const i = s.indexOf(a); return i < 0 ? null : s.slice(i, s.indexOf(b, i) + b.length); };
-  const parts = [
-    ["the colour ramp", (s) => cut(s, '<div class="ramp"', "</div>")],
-    ["the Support button", (s) => s.split("\n").find((l) => l.includes('id="supportBtn"')).trim().replace(/"\.\.\//g, '"')],
-    ["the Support card", (s) => cut(s, '<section class="supportcard"', "</section>")],
-    ["the dialog", (s) => cut(s, '<dialog id="donate"', "</dialog>")],
-    ["the Support script with WALLETS", (s) => cut(s, "<script>\n/* Support:", "</script>")],
-  ];
-  for (const [what, f] of parts) { const a = f(emu); ok(a && a.length > 40 && html.includes(a), `page: ${what}, the same as on the emulator page`); }
+for (const [name, h] of [["web/index.html", html], ["tools/emu/web/index.html", emu]])
+  ok(/<dialog id="hi"/.test(h) && /data-hi/.test(h) && h.includes("https://t.me/porus_void") && h.includes("mailto:porus.void@gmail.com") &&
+     !/donate"|wallets|WALLETS|ficusficusov\b|iambemoli|supportBtn/i.test(h.replace(/github\.com\/FicusFicusov\/CoralFlower"/g, "")),
+    `${name}: "Say hi" with Sornyak's contacts; no donations, wallets or CoralFlower author's contacts`);
 }
 ok(/http-equiv="refresh" content="0; url=\.\.\/#install"/.test(fwd) && fwd.includes('location.replace("../"') && fwd.includes('href="../#install"'),
   "web/install/index.html: the old address forwards to /#install (a script, a refresh, a link)");
@@ -592,9 +587,12 @@ async function readyPage(dev, opts = {}) {
   // the page script (the last one): a link to a folded tool opens it. Run alone, against a small stub
   const pageSrc = html.slice(html.lastIndexOf("<script>") + 8, html.lastIndexOf("</script>"));
   const dark = { open: false, parentElement: null }; dark.closest = (sel) => (sel === "details" ? dark : null);
-  const doc = { l: {}, getElementById: (id) => (id === "dark" ? dark : { disabled: true, focus() {}, scrollIntoView() {} }),
+  const el = () => ({ disabled: true, focus() {}, scrollIntoView() {}, addEventListener() {}, close() {}, textContent: "" });
+  const doc = { l: {}, documentElement: { lang: "en", scrollHeight: 0 }, title: "",
+                getElementById: (id) => (id === "dark" ? dark : el()),
                 querySelectorAll: () => [], querySelector: () => null, addEventListener(type, f) { this.l[type] = f; } };
-  vm.runInNewContext(pageSrc, { document: doc, location: { hash: "" }, addEventListener() {}, window: {}, decodeURIComponent });
+  vm.runInNewContext(pageSrc, { document: doc, location: { hash: "" }, addEventListener() {}, dispatchEvent() {}, Event: class {}, window: {},
+                                navigator: { language: "en" }, localStorage: { getItem: () => null, setItem() {} }, decodeURIComponent });
   doc.l.click({ target: { closest: (sel) => (sel === 'a[href^="#"]' ? { getAttribute: () => "#dark" } : null) } });
   ok(html.includes('<a href="#dark">Device not found</a>') && dark.open === true, "interrupted: its link to \"Device not found\" opens that help (the page script)");
 }

@@ -2,26 +2,27 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only
      Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
      Copyright (C) 2026 ChoralRoot FM-1 contributors (a fork of Felucca)
-     Copyright (C) 2026 CoralFlower contributors -->
-<!-- CoralFlower's site, its first page (/): what CoralFlower is, and its installer. The page's sections and the
-     question each one answers: docs/site/STRUCTURE.md; the tokens and components: site.css (docs/site/DESIGN.md).
+     Copyright (C) 2026 CoralFlower contributors; Sornyak contributors -->
+<!-- Sornyak's site, its first page (/): what Sornyak is, and its installer, in English and Russian (the button in the
+     header; data-ru holds a text's Russian, the page's own text is the English). A Sornyak grows up the side of the
+     page as it is read: a tier for each section passed, the crown shining at the end.
      The installer is ChoralRoot FM-1's (its web/index_pkg.html): the same update protocol (fm1ota.js), package checks
      (fm1pkg.js) and backup (fm1backup.js), loaded from this folder as modules. Its button is in the first screen, where
      its progress shows; every other "Install on your FM-1" button presses that one. The firmware to install: the newest
      version firmware/releases.json lists (fetched from this site and checked against its SHA-256), another version, or
      a .fwsc file the user picks (checked here before Install is enabled: Sornyak's identity FM-1_930, Felucca's
-     update loader, every checksum of the package). The Support dialog and its script are the same on every page.
-     web/test_installer.mjs runs this page against a simulated FM-1; tools/make_site.sh puts the site together. -->
+     update loader, every checksum of the package). web/test_installer.mjs runs this page against a simulated FM-1;
+     tools/make_site.sh puts the site together. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sornyak: chord firmware for the M-VAVE FM-1</title>
-<meta name="description" content="Sornyak makes the M-VAVE FM-1 an instrument for chords, and a small moose listens while you play. It’s free and open source, and it installs from your browser in about a minute.">
-<meta name="theme-color" content="#110A02">
+<meta name="description" content="Sornyak turns the M-VAVE FM-1 into a chord instrument with a four-track sequencer, and a little weed grows on its screen while you play. Free, open source, installs from your browser.">
+<meta name="theme-color" content="#08112E">
 <meta property="og:title" content="Sornyak: chord firmware for the M-VAVE FM-1">
-<meta property="og:description" content="Your M-VAVE FM-1, made for chords. A small moose listens while you play. Free and open source.">
-<meta property="og:image" content="images/home.png">
+<meta property="og:description" content="Your FM-1, made for chords. A little weed grows with your music. Free and open source.">
+<meta property="og:image" content="images/sornyak.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -29,35 +30,53 @@
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.classList.add("js");</script>
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
+<body class="sy">
+<a class="skip" href="#main" data-ru="К содержимому">Skip to content</a>
+
+<!-- the Sornyak that grows as the page is read (drawn by the script at the end; decoration only) -->
+<div class="grow" aria-hidden="true">
+  <svg viewBox="0 0 160 1000" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      <radialGradient id="crownGlow"><stop class="grow__g0" offset="0"/><stop class="grow__g1" offset=".3"/><stop class="grow__g2" offset="1"/></radialGradient>
+    </defs>
+    <g class="grow__rays"><path d="M80 120 L-10 -60 L30 -60 Z M80 120 L130 -60 L170 -60 Z M80 120 L-120 40 L-120 90 Z M80 120 L280 40 L280 90 Z M80 120 L66 -60 L94 -60 Z M80 120 L-120 200 L-120 240 Z M80 120 L280 200 L280 240 Z"/></g>
+    <path class="grow__stem" d="M80 1000 C 80 920, 70 860, 76 790 S 88 660, 80 590 S 70 470, 78 400 S 86 280, 80 210 S 78 160, 80 120"/>
+    <g class="grow__tier" data-at=".2"><ellipse cx="78" cy="800" rx="50" ry="9"/><ellipse class="grow__under" cx="78" cy="806" rx="40" ry="4"/><circle cx="30" cy="796" r="4"/><circle cx="126" cy="796" r="4"/></g>
+    <g class="grow__tier" data-at=".4"><ellipse cx="80" cy="610" rx="43" ry="8"/><ellipse class="grow__under" cx="80" cy="615" rx="34" ry="3.5"/><circle cx="39" cy="606" r="3.6"/><circle cx="121" cy="606" r="3.6"/></g>
+    <g class="grow__tier" data-at=".58"><ellipse cx="78" cy="420" rx="36" ry="7"/><ellipse class="grow__under" cx="78" cy="425" rx="28" ry="3"/><circle cx="44" cy="416" r="3.2"/><circle cx="112" cy="416" r="3.2"/></g>
+    <g class="grow__tier" data-at=".74"><ellipse cx="80" cy="245" rx="28" ry="6"/><ellipse class="grow__under" cx="80" cy="249" rx="21" ry="2.6"/><circle cx="53" cy="241" r="2.8"/><circle cx="107" cy="241" r="2.8"/></g>
+    <g class="grow__crown" data-at=".9"><circle cx="80" cy="120" r="56" fill="url(#crownGlow)"/><circle class="grow__bud" cx="80" cy="120" r="11"/></g>
+    <g class="grow__sparks"><circle cx="58" cy="98" r="2.4"/><circle cx="104" cy="102" r="2.4"/><circle cx="64" cy="150" r="2"/><circle cx="98" cy="146" r="2"/><circle cx="80" cy="82" r="2.2"/><circle cx="42" cy="124" r="1.8"/><circle cx="120" cy="120" r="1.8"/></g>
+  </svg>
+</div>
+
 <header class="site-header">
   <div class="container site-header__row">
-    <a class="brand" href="./" aria-label="Sornyak, home"><img src="favicon.svg" width="28" height="28" alt=""><span><span class="brand-a">Sorn</span><span class="brand-b">yak</span></span></a>
+    <a class="brand" href="./" aria-label="Sornyak"><img src="favicon.svg" width="28" height="28" alt=""><span class="sy-title sy-title--sm"><i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></span></a>
     <nav class="site-nav" aria-label="Sections">
-      <a href="#features">Features</a>
-      <a href="#garden">Garden</a>
-      <a href="#safety">Safety</a>
-      <a href="#faq">FAQ</a>
-      <a href="play/">Play</a>
+      <a href="#what" data-ru="Что умеет">What it does</a>
+      <a href="#install-how" data-ru="Установка">Install</a>
+      <a href="#faq" data-ru="Вопросы">Questions</a>
+      <a href="#friends" data-ru="Друзья">Friends</a>
+      <a href="play/" data-ru="Поиграть">Play</a>
     </nav>
-    <button id="supportBtn" class="btn btn--support btn--sm" type="button" aria-haspopup="dialog" aria-label="Support CoralFlower"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.35 20.13c-.76.69-1.93.69-2.69-.01l-.11-.1C5.3 15.27 1.87 12.16 2 8.28c.06-1.7.93-3.33 2.34-4.29 2.64-1.8 5.9-.96 7.66 1.1 1.76-2.06 5.02-2.91 7.66-1.1 1.41.96 2.28 2.59 2.34 4.29.14 3.88-3.3 6.99-8.55 11.76z"/></svg><span>Support</span></button>
-    <a class="btn btn--primary btn--sm site-header__cta" href="#install" data-header-cta>Install</a>
+    <button class="btn btn--sm btn--lang" id="lang" type="button" aria-label="Русский / English">RU</button>
+    <button class="btn btn--sm btn--hi" type="button" data-hi><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h8v1h1v5h-1v1H6l-2 2v-2H2v-1H1V3h1z"/></svg><span data-ru="Привет!">Say hi</span></button>
+    <a class="btn btn--primary btn--sm site-header__cta" href="#install" data-header-cta data-ru="Установить">Install</a>
   </div>
-  <div class="ramp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </header>
 
 <main id="main">
-  <!-- 1 hero: what it is, for which device, one action (the installer itself) -->
-  <section class="hero" id="install" aria-labelledby="hero-title">
+  <!-- 1 hero: what it is, one action (the installer itself) -->
+  <section class="hero sy-hero" id="install" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__pitch">
-        <h1 class="display-1" id="hero-title" tabindex="-1"><span class="brand-a">Sorn</span><span class="brand-b">yak</span></h1>
-        <p class="hero__lead">Your M-VAVE&nbsp;FM-1, made for chords.</p>
+        <h1 class="sy-title" id="hero-title" tabindex="-1" aria-label="Sornyak"><i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></h1>
+        <p class="hero__lead" data-ru="Твой M-VAVE&nbsp;FM-1 играет аккорды, а на экране растёт сорняк, пока ты играешь.">Your M-VAVE&nbsp;FM-1 plays chords, and a little weed grows on its screen while you play.</p>
         <div class="installer">
           <button class="btn btn--primary btn--lg" id="go" type="button" disabled>Install on your FM-1</button>
           <p class="installer__ver" id="ver"></p>
-          <p class="note" id="nomidi" hidden>Installing needs <b>Chrome or Edge on a computer</b>. On this device, you can still <a href="play/">try Sornyak with sound</a>.</p>
+          <p class="note" id="nomidi" hidden data-ru="Для установки нужен <b>Chrome или Edge на компьютере</b>. Здесь можно <a href=&quot;play/&quot;>поиграть со звуком</a>.">Installing needs <b>Chrome or Edge on a computer</b>. Here you can still <a href="play/">play with sound</a>.</p>
           <noscript><p class="note note--warn">The installer needs JavaScript to talk to the FM-1.</p></noscript>
           <progress id="bar" max="100" value="0" aria-label="Install progress"></progress>
           <p class="installer__status" id="status" role="status"></p>
@@ -65,325 +84,254 @@
           <label class="check" id="force-box" hidden><input id="force-risk" type="checkbox"><span><b>I understand the risk.</b> Install over this firmware anyway.</span></label>
           <div class="panel panel--ok" id="done" role="status" hidden>
             <p class="title" id="done-line"></p>
-            <p>The FM-1 restarted with Sornyak. You can unplug it now.</p>
-            <p id="done-backup">To keep a copy of your sounds and patterns, use “<a href="#backup">Back up and restore</a>” below while the FM-1 is plugged in.</p>
+            <p data-ru="FM-1 перезапустился с Sornyak. Можно отключать кабель.">The FM-1 restarted with Sornyak. You can unplug it now.</p>
+            <p id="done-backup" data-ru="Копию звуков и паттернов можно сохранить в «<a href=&quot;#backup&quot;>Резервная копия</a>» ниже.">To keep a copy of your sounds and patterns, use “<a href="#backup">Back up and restore</a>” below.</p>
           </div>
           <div class="panel panel--bad" id="interrupted" role="alert" hidden>
-            <h3>The install stopped. In most cases, you can start it again.</h3>
-            <p><b>Stopped before “Switching to update mode”?</b> Nothing was written. Plug the cable back in and press Install again.</p>
-            <p><b>Stopped while writing, with the FM-1 still on?</b> It waits in update mode, with a black screen. Plug the cable back in and press Install again. Writing starts again from the beginning.</p>
-            <p><b>Did it switch off, or did the battery die?</b> Switch it on. Three short flashes of the key lights and a black screen mean update mode: press Install again. This only works if the FM-1 already ran Sornyak, or ChoralRoot 0.16 or later.</p>
-            <p><b>One long flash, no flash, or a USB disk called WL82 UBOOT1.00?</b> See “<a href="#dark">Device not found</a>” below.</p>
+            <h3 data-ru="Установка остановилась. Почти всегда её можно начать заново.">The install stopped. In most cases, you can just start again.</h3>
+            <p data-ru="<b>Остановилась до «Switching to update mode»?</b> Ничего не записано. Подключи кабель и нажми «Установить» снова."><b>Stopped before “Switching to update mode”?</b> Nothing was written. Plug the cable back in and press Install again.</p>
+            <p data-ru="<b>Остановилась во время записи, FM-1 включён?</b> Он ждёт в режиме обновления с чёрным экраном. Подключи кабель и нажми «Установить» снова."><b>Stopped while writing, with the FM-1 still on?</b> It waits in update mode with a black screen. Plug the cable back in and press Install again.</p>
+            <p data-ru="<b>Выключился или сел аккумулятор?</b> Включи его: три коротких вспышки и чёрный экран значат режим обновления. Нажми «Установить»."><b>Did it switch off, or did the battery die?</b> Switch it on. Three short flashes and a black screen mean update mode: press Install.</p>
+            <p data-ru="<b>Одна долгая вспышка или диск WL82 UBOOT1.00?</b> Смотри «<a href=&quot;#dark&quot;>Устройство не найдено</a>»."><b>One long flash, or a USB disk called WL82 UBOOT1.00?</b> See “<a href="#dark">Device not found</a>”.</p>
           </div>
         </div>
-        <a class="btn btn--ghost hero__play" href="play/"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h2v1h2v1h2v1h2v4h-2v1h-2v1h-2v1h-2z"/></svg>Not sure yet? Play it in your browser</a>
+        <a class="btn btn--ghost hero__play" href="play/"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h2v1h2v1h2v1h2v4h-2v1h-2v1h-2v1h-2z"/></svg><span data-ru="Сначала попробовать в браузере">Try it in your browser first</span></a>
+        <ul class="sy-facts">
+          <li data-ru="Бесплатно и с открытым кодом">Free and open source</li>
+          <li data-ru="Ставится за минуту">Installs in a minute</li>
+          <li data-ru="Можно вернуть заводскую">You can switch back</li>
+        </ul>
       </div>
       <div class="hero__visual">
-        <div class="device">
-          <div class="device__bezel"><img src="images/grow.gif" width="480" height="280" alt="On the FM-1's screen a small yellow moose shines a torch while rings of butterflies circle it" fetchpriority="high"></div>
+        <div class="device sy-device">
+          <div class="device__bezel"><img src="images/site-sornyak.gif" width="480" height="280" alt="On the FM-1's screen the Sornyak, a pale weed, grows a tier for each recorded track and its crown shines" fetchpriority="high"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2 facts: what it costs -->
-  <section class="section section--band" aria-label="In short">
-    <div class="container">
-      <ul class="facts">
-        <li style="--fact: var(--c-fire-400)"><i aria-hidden="true"></i>Free, open-source firmware</li>
-        <li style="--fact: var(--c-rose-500)"><i aria-hidden="true"></i>Installs in about a minute</li>
-        <li style="--fact: var(--c-sea-400)"><i aria-hidden="true"></i>Try it before you install</li>
-        <li style="--fact: var(--c-lime-400)"><i aria-hidden="true"></i>You can switch back</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 3 features: is it worth it -->
-  <section class="section scope-inverse" id="features" aria-labelledby="features-title">
+  <!-- 2 what it does -->
+  <section class="section" id="what" aria-labelledby="what-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow"><span class="ramp ramp--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Features</p>
-        <h2 class="display-2" id="features-title">Chords without the theory</h2>
-        <p class="lead">The lower keys play the notes of a scale you choose. Press an upper key, and every note becomes a chord: major, minor and sus, plus major and minor 6, 7 and add9. The chord stays on until you choose another one. Sornyak is inspired by the Telepathic Instruments Orchid. Its controls are redesigned for the FM-1’s keys and buttons, because every instrument is played differently.</p>
+        <p class="eyebrow sy-eyebrow" data-ru="Ярус 1 · Что умеет">Tier 1 · What it does</p>
+        <h2 class="display-2" id="what-title" data-ru="Аккорды одной клавишей, песня из четырёх дорожек">Chords from one key, a song from four tracks</h2>
       </div>
-      <!-- the newest feature: a stage of its own on the cream, its screen playing, one action -->
-      <article class="feature-new scope-stage" aria-labelledby="new-title">
-        <div class="feature-new__text">
-          <p class="feature-new__tag">New in 1.0</p>
-          <h3 class="feature-new__title" id="new-title">Change the beat without stopping</h3>
-          <p class="feature-new__lead">36 ready-made drum rhythms, from Pop to Breakcore. While a pattern plays, pick one and press PLAY: it takes over the drums at the next bar line. EDIT keeps it as a new pattern, still without a stop.</p>
-          <a class="btn btn--primary feature-new__go" href="play/"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h2v1h2v1h2v1h2v4h-2v1h-2v1h-2v1h-2z"/></svg>Try it in your browser</a>
-        </div>
-        <div class="device feature-new__visual">
-          <div class="device__bezel"><img src="images/rhythm.gif" width="480" height="280" alt="The rhythm machine playing Pop: its kick, snare, clap and hat in rows of hits, a cursor running over them" loading="lazy"></div>
-        </div>
-      </article>
       <div class="grid grid--4">
         <article class="card card--feature">
-          <div class="card__media"><img src="images/scale.png" width="480" height="480" alt="HOME set to A minor pentatonic: the lower keys show only its notes, C D E G A" loading="lazy"></div>
-          <h3 class="card__title">27 scales</h3>
-          <p class="card__text">Choose a scale and its starting note. The lower keys then play only the notes of that scale.</p>
+          <div class="card__media"><img src="images/site-chords.png" width="480" height="480" alt="HOME: the chord's name over the night hill" loading="lazy"></div>
+          <h3 class="card__title" data-ru="Аккорды">Chords</h3>
+          <p class="card__text" data-ru="Нижние клавиши играют лад (их 27), верхние превращают каждую ноту в аккорд.">The lower keys play a scale (27 to pick from); an upper key turns every note into a chord.</p>
         </article>
         <article class="card card--feature">
-          <div class="card__media"><img src="images/arp.png" width="480" height="480" alt="The arpeggiator's pattern as a little piano roll" loading="lazy"></div>
-          <h3 class="card__title">Arpeggiator and strum</h3>
-          <p class="card__text">Nine patterns, including a strum up and down. They follow the FM-1’s tempo or an external MIDI clock.</p>
+          <div class="card__media"><img src="images/site-seq.png" width="480" height="480" alt="The SEQUENCER: Pattern A with its tracks High, Mid, Low and Drums" loading="lazy"></div>
+          <h3 class="card__title" data-ru="Секвенсор на 4 дорожки">A four-track sequencer</h3>
+          <p class="card__text" data-ru="HIGH, MID, LOW и DRUMS, у каждой свой звук. Восемь паттернов и песня из них.">HIGH, MID, LOW and DRUMS, each with its own sound. Eight patterns, and a song made of them.</p>
         </article>
         <article class="card card--feature">
-          <div class="card__media"><img src="images/take.png" width="480" height="480" alt="A take being recorded into a new pattern’s Chords track" loading="lazy"></div>
-          <h3 class="card__title">Record a take</h3>
-          <p class="card__text">Press REC and play. After a one-bar count-in, your chords are written into the sequencer and play in a loop. From there, you can add drums and a melody in a few clicks.</p>
+          <div class="card__media"><img src="images/site-rhythm.png" width="480" height="480" alt="The rhythm machine playing Break: its drums in rows of hits" loading="lazy"></div>
+          <h3 class="card__title" data-ru="Бит без остановки">Change the beat live</h3>
+          <p class="card__text" data-ru="36 ритмов от Pop до Breakcore. Меняй бит под играющим паттерном, ничего не останавливая.">36 rhythms from Pop to Breakcore. Swap the beat under a playing pattern without stopping.</p>
         </article>
         <article class="card card--feature">
-          <div class="card__media"><img src="images/fm-voice.png" width="480" height="480" alt="The FM editor: the algorithm's operators" loading="lazy"></div>
-          <h3 class="card__title">About 60 sounds</h3>
-          <p class="card__text">Pads, keys, strings and basses from two synth engines. A bass part plays under your chords.</p>
+          <div class="card__media"><img src="images/site-torch.png" width="480" height="480" alt="The torch: a small yellow moose on a night hill shines a torch into the stars" loading="lazy"></div>
+          <h3 class="card__title" data-ru="Две ночные сцены">Two night scenes</h3>
+          <p class="card__text" data-ru="Лосик с фонариком и сорняк. Растут с каждой записанной дорожкой и двигаются в такт.">A moose with a torch, and the Sornyak. They grow with every recorded track and move on the beat.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 4 garden: why this one -->
-  <section class="section scope-stage garden" id="garden" aria-labelledby="garden-title">
-    <div class="container garden__grid">
-      <div class="section-head garden__head">
-        <p class="eyebrow"><span class="ramp ramp--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>The garden</p>
-        <h2 class="display-2" id="garden-title">A night that grows with your music</h2>
-        <p class="lead">While you play, a small yellow moose sits on a hill at night with a torch, and butterflies circle it: one more ring for each track you record. In the Side key layout, the Sornyak grows a tier for each track and shines when all four are recorded.</p>
-        <p class="caption">The plant’s structure follows PlantStudio, a program that models real plants.</p>
-      </div>
-      <div class="garden__screens">
-        <figure class="screen"><img src="images/home.png" width="480" height="480" alt="The Top layout: the chord's name above the moose with its torch" loading="lazy"><figcaption>Top layout: the torch</figcaption></figure>
-        <figure class="screen"><img src="images/sornyak.png" width="480" height="480" alt="The Side layout: the Sornyak on a night meadow" loading="lazy"><figcaption>Side layout: the Sornyak</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5 how it installs: is it hard -->
-  <section class="section" id="how" aria-labelledby="how-title">
-    <div class="container">
-      <div class="section-head section-head--center">
-        <p class="eyebrow"><span class="ramp ramp--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Install</p>
-        <h2 class="display-2" id="how-title">Install in about a minute</h2>
-      </div>
-      <details class="fold fold--quiet how__prep">
-          <summary>Before you start</summary>
-          <div class="fold__body">
-            <ol class="checklist">
-              <li><b>Charge the FM-1 fully.</b> It runs on battery during the install.</li>
-              <li>Quit other apps that use MIDI, such as a DAW or a synth editor.</li>
-              <li><b>Keep this page open</b> and the computer awake.</li>
-            </ol>
-            <p class="note note--warn"><b>Installing firmware is at your own risk.</b> Sornyak is free software with no warranty. You can go back: the official firmware is on <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">m-vave.com</a>.</p>
-          </div>
-      </details>
-      <ol class="grid grid--3 steps">
-        <li class="card card--icon">
-          <svg class="pixel-icon" viewBox="0 0 12 12" width="48" height="48" aria-hidden="true"><path class="px-ash" d="M4 0h4v1h-4zM3 1h1v1h-1zM8 1h1v1h-1zM3 2h1v1h-1zM8 2h1v1h-1zM3 3h6v1h-6z"/><path class="px-night" d="M4 1h4v1h-4zM4 2h4v1h-4z"/><path class="px-rose" d="M4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4zM5 7h2v1h-2z"/><path class="px-sea" d="M5 8h2v1h-2zM5 9h2v1h-2zM4 10h2v1h-2zM3 11h2v1h-2z"/></svg>
-          <p class="step-label">Step 1</p>
-          <h3 class="card__title">Plug in the FM-1</h3>
-          <p class="card__text">Connect it directly to the computer, without a USB hub. Use a cable that carries data; a charge-only cable won’t work.</p>
-        </li>
-        <li class="card card--icon">
-          <svg class="pixel-icon" viewBox="0 0 12 12" width="48" height="48" aria-hidden="true"><path class="px-ash" d="M0 1h12v1h-12zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h6v1h-6zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/><path class="px-rose" d="M1 2h1v1h-1z"/><path class="px-fire" d="M3 2h1v1h-1z"/><path class="px-lime" d="M5 2h1v1h-1z"/><path class="px-night" d="M1 3h10v1h-10zM1 4h10v1h-10zM1 5h2v1h-2zM9 5h2v1h-2zM1 6h10v1h-10zM1 7h2v1h-2zM7 7h4v1h-4zM1 8h10v1h-10zM1 9h10v1h-10z"/><path class="px-sea" d="M3 5h6v1h-6z"/><path class="px-dim" d="M3 7h4v1h-4z"/></svg>
-          <p class="step-label">Step 2</p>
-          <h3 class="card__title">Open this page in Chrome or Edge</h3>
-          <p class="card__text">Use a computer. Allow MIDI access when the browser asks.</p>
-        </li>
-        <li class="card card--icon">
-          <img class="pixel-icon" src="favicon.svg" width="48" height="48" alt="">
-          <p class="step-label">Step 3</p>
-          <h3 class="card__title">Press Install</h3>
-          <p class="card__text">Keep the cable plugged in until the page says Done.</p>
-        </li>
-      </ol>
-      <div class="how__cta">
-        <a class="btn btn--primary btn--lg" href="#install" data-install>Install on your FM-1</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6 safety: can I break it, will I lose my sounds -->
-  <section class="section scope-surface" id="safety" aria-labelledby="safety-title">
+  <!-- 3 how it plays -->
+  <section class="section sy-band" id="how-it-plays" aria-labelledby="plays-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow"><span class="ramp ramp--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Safety</p>
-        <h2 class="display-2" id="safety-title">You can go back to the official firmware</h2>
+        <p class="eyebrow sy-eyebrow" data-ru="Ярус 2 · Как это играет">Tier 2 · How it plays</p>
+        <h2 class="display-2" id="plays-title" data-ru="Записать трек за четыре шага">A track in four steps</h2>
       </div>
-      <div class="grid grid--3">
-        <div class="card card--icon">
-          <svg class="pixel-icon" viewBox="0 0 12 12" width="48" height="48" aria-hidden="true"><path class="px-sea" d="M5 0h2v1h-2zM5 1h2v1h-2zM5 2h2v1h-2zM5 3h2v1h-2zM3 4h6v1h-6zM4 5h4v1h-4zM5 6h2v1h-2z"/><path class="px-ash" d="M1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM1 10h10v1h-10z"/><path class="px-lime" d="M3 9h6v1h-6z"/></svg>
-          <h3 class="card__title">Sounds backed up before updates</h3>
-          <p class="card__text">If the FM-1 runs Sornyak, ChoralRoot or Felucca, the installer first saves its sounds, patterns and settings to a file. The official firmware can’t be backed up.</p>
-        </div>
-        <div class="card card--icon">
-          <svg class="pixel-icon" viewBox="0 0 12 12" width="48" height="48" aria-hidden="true"><path class="px-fire" d="M3 1h1v1h-1zM2 2h2v1h-2zM1 3h9v1h-9zM2 4h2v1h-2zM10 4h1v1h-1zM3 5h1v1h-1zM11 5h1v1h-1zM11 6h1v1h-1zM11 7h1v1h-1zM10 8h1v1h-1zM2 9h8v1h-8z"/></svg>
-          <h3 class="card__title">Switch back any time</h3>
-          <p class="card__text">Download the official firmware from <span class="nowrap">m-vave.com</span>, and this page installs it back. <a href="#stock">How to switch back</a></p>
-        </div>
-        <div class="card card--icon">
-          <svg class="pixel-icon" viewBox="0 0 12 12" width="48" height="48" aria-hidden="true"><path class="px-rose" d="M7 2h1v1h-1zM7 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1zM5 7h1v1h-1zM4 8h1v1h-1zM4 9h1v1h-1z"/><path class="px-sea" d="M2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1z"/></svg>
-          <h3 class="card__title">Open source</h3>
-          <p class="card__text">The source code is public, under the GPL-3.0. <a href="https://github.com/FicusFicusov/CoralFlower" target="_blank" rel="noopener">Read the code</a></p>
-        </div>
-      </div>
+      <ol class="sy-steps">
+        <li><b data-ru="Сыграй">Play</b><span data-ru="На HOME играй аккорды и ноты. Этот звук только твой и никогда не записывается.">Play chords and notes on HOME. That sound is yours alone and is never recorded.</span></li>
+        <li><b data-ru="Запиши">Record</b><span data-ru="SEQ, выбери дорожку, REC. После отсчёта всё сыгранное ложится в паттерн.">Press SEQ, pick a track, press REC. After a count-in, what you play goes into the pattern.</span></li>
+        <li><b data-ru="Подбери звук">Pick a sound</b><span data-ru="PRESETS на дорожке меняет её звук только в этом паттерне. На LOW только басы.">PRESETS on a track changes its sound in that pattern only. LOW offers just the basses.</span></li>
+        <li><b data-ru="Смени бит">Change the beat</b><span data-ru="В драм-машине PLAY подкладывает ритм со следующего такта, EDIT оставляет его новым паттерном.">In the rhythm machine, PLAY drops a rhythm in at the next bar; EDIT keeps it as a new pattern.</span></li>
+      </ol>
+    </div>
+  </section>
 
-      <h3 class="tools__title">Tools</h3>
+  <!-- 4 install, and the tools -->
+  <section class="section" id="install-how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow sy-eyebrow" data-ru="Ярус 3 · Установка">Tier 3 · Install</p>
+        <h2 class="display-2" id="how-title" data-ru="Минута, и готово">About a minute, and done</h2>
+      </div>
+      <ol class="sy-steps sy-steps--3">
+        <li><b data-ru="Подключи">Plug in</b><span data-ru="Кабелем с данными, напрямую, без хаба. Заряди FM-1 и закрой программы с MIDI.">With a data cable, straight in, no hub. Charge the FM-1 and quit other MIDI apps.</span></li>
+        <li><b data-ru="Открой в Chrome или Edge">Open in Chrome or Edge</b><span data-ru="На компьютере. Разреши доступ к MIDI.">On a computer. Allow MIDI when asked.</span></li>
+        <li><b data-ru="Нажми «Установить»">Press Install</b><span data-ru="Не закрывай страницу и не отключай кабель, пока она не скажет «Готово».">Keep this page open and the cable in until it says Done.</span></li>
+      </ol>
+      <div class="how__cta"><a class="btn btn--primary btn--lg" href="#install" data-install data-ru="Установить на FM-1">Install on your FM-1</a></div>
+      <p class="caption sy-risk" data-ru="Установка прошивки на твой страх и риск. Заводскую прошивку всегда можно вернуть с <a href=&quot;https://www.m-vave.com/download&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>m-vave.com</a>.">Installing firmware is at your own risk. You can always go back to the official firmware from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">m-vave.com</a>.</p>
+
+      <h3 class="tools__title" data-ru="Инструменты">Tools</h3>
       <div class="tools">
         <details class="fold" id="backup">
-          <summary>Back up and restore</summary>
+          <summary data-ru="Резервная копия">Back up and restore</summary>
           <div class="fold__body">
-            <label class="check"><input id="backup-first" type="checkbox" checked><span><b>Back up my sounds before installing.</b> On by default.</span></label>
+            <label class="check"><input id="backup-first" type="checkbox" checked><span data-ru="<b>Сохранить копию перед установкой.</b> Включено по умолчанию."><b>Back up before installing.</b> On by default.</span></label>
             <p class="note" id="backup-note" role="status" hidden></p>
             <div class="fold__cols">
               <div>
-                <p>A backup is one .json file. It holds everything saved on the FM-1: your settings, the sequencer’s patterns and song, sound banks and 32 user sounds.</p>
-                <p>Restore copies a backup onto the FM-1. It checks every part before it writes, then restarts the FM-1.</p>
-                <p>Backup and restore work with Sornyak, ChoralRoot and Felucca. The official firmware can’t make backups.</p>
+                <p data-ru="Копия это один файл .json: настройки, паттерны, песня и твои звуки. «Восстановить» проверяет файл и записывает его обратно.">A backup is one .json file: settings, patterns, the song and your sounds. Restore checks it, writes it back and restarts the FM-1.</p>
               </div>
               <div>
-                <div class="actions"><button class="btn btn--secondary" id="backup-go" type="button" disabled>Back up</button></div>
+                <div class="actions"><button class="btn btn--secondary" id="backup-go" type="button" disabled data-ru="Сохранить копию">Back up</button></div>
                 <div class="filepick">
-                  <button class="btn btn--secondary" id="restore-pick" type="button">Choose a backup file (.json)</button>
+                  <button class="btn btn--secondary" id="restore-pick" type="button" data-ru="Выбрать копию (.json)">Choose a backup (.json)</button>
                   <span class="fname" id="restore-name">No file chosen</span>
                   <input id="restore-file" type="file" accept=".json,application/json" hidden>
                 </div>
-                <div class="actions"><button class="btn btn--secondary" id="restore-go" type="button" disabled>Restore</button></div>
+                <div class="actions"><button class="btn btn--secondary" id="restore-go" type="button" disabled data-ru="Восстановить">Restore</button></div>
                 <p class="installer__status" id="backup-status" role="status"></p>
               </div>
             </div>
           </div>
         </details>
         <details class="fold" id="stock">
-          <summary>Return to the official firmware</summary>
+          <summary data-ru="Вернуть заводскую прошивку">Back to the official firmware</summary>
           <div class="fold__body">
             <div class="fold__cols">
               <div>
-                <p class="note note--warn">The official firmware can’t use Sornyak’s sounds, patterns or settings, so this page saves them to a backup file first.</p>
-                <p>Download the official FM-1 V15 from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">M-VAVE Downloads</a>. Then choose its FM-1.fwsc file here, exactly as downloaded. Your browser checks the file, and nothing is uploaded.</p>
+                <p data-ru="Скачай FM-1 V15 с <a href=&quot;https://www.m-vave.com/download&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>M-VAVE</a> и выбери его файл FM-1.fwsc здесь. Сначала страница сохранит копию твоих данных.">Download FM-1 V15 from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">M-VAVE</a> and choose its FM-1.fwsc here. The page saves a backup of your data first.</p>
               </div>
               <div>
                 <div class="filepick">
-                  <button class="btn btn--secondary" id="stock-pick" type="button">Choose the official FM-1.fwsc</button>
+                  <button class="btn btn--secondary" id="stock-pick" type="button" data-ru="Выбрать FM-1.fwsc">Choose the official FM-1.fwsc</button>
                   <span class="fname" id="stock-name">No file chosen</span>
                   <input id="stock-file" type="file" accept=".fwsc" hidden>
                 </div>
-                <label class="check"><input id="stock-recovery" type="checkbox"><span>I’m finishing an update that was cut off, and I already have a backup on this computer.</span></label>
-                <div class="actions"><button class="btn btn--secondary" id="stock-go" type="button" disabled>Back up and return to official V15</button></div>
+                <label class="check"><input id="stock-recovery" type="checkbox"><span data-ru="Я заканчиваю прерванное обновление, и копия у меня уже есть.">I’m finishing an update that was cut off, and I already have a backup.</span></label>
+                <div class="actions"><button class="btn btn--secondary" id="stock-go" type="button" disabled data-ru="Сохранить копию и вернуть V15">Back up and return to V15</button></div>
               </div>
             </div>
-            <progress id="stock-bar" max="100" value="0" aria-label="Progress of the return to the official firmware"></progress>
+            <progress id="stock-bar" max="100" value="0" aria-label="Progress"></progress>
             <p class="installer__status" id="stock-status" role="status"></p>
             <div class="panel panel--ok" id="stock-done" role="status" hidden>
               <p class="title" id="stock-done-line"></p>
               <p id="stock-done-data"></p>
-              <p>To come back, install Sornyak with the Install button at the top. Then press Restore and choose that backup file.</p>
+              <p data-ru="Чтобы вернуться: установи Sornyak кнопкой наверху, потом «Восстановить» с этой копией.">To come back, install Sornyak with the button at the top, then Restore that backup.</p>
             </div>
             <div class="panel panel--bad" id="stock-interrupted" role="alert" hidden>
-              <h3>The return to the official firmware stopped.</h3>
-              <p><b>Stopped before “Switching to update mode”?</b> Nothing was written. Plug the cable back in and press the button again.</p>
-              <p><b>Stopped while writing, with the FM-1 still on?</b> It waits in update mode, with a black screen. Plug the cable back in, tick “I’m finishing an update that was cut off” and press the button again, with the same official file chosen.</p>
-              <p><b>Did it switch off, or did the battery die?</b> Switch it on and do the same. If this page doesn’t find it, see “<a href="#dark">Device not found</a>”.</p>
+              <h3 data-ru="Возврат остановился.">The return stopped.</h3>
+              <p data-ru="Подключи кабель и нажми кнопку снова. Если FM-1 ждёт с чёрным экраном, отметь «Я заканчиваю прерванное обновление».">Plug the cable back in and press the button again. If the FM-1 waits with a black screen, tick “I’m finishing an update that was cut off”.</p>
             </div>
-            <details class="log-fold"><summary>Show the log</summary><pre class="log" id="stock-log"></pre></details>
+            <details class="log-fold"><summary>Log</summary><pre class="log" id="stock-log"></pre></details>
           </div>
         </details>
         <details class="fold" id="dark">
-          <summary>Device not found, or the install stopped?</summary>
+          <summary data-ru="Устройство не найдено?">Device not found?</summary>
           <div class="fold__body">
             <div class="fold__cols">
               <div>
-                <p><b>Check the cable first.</b> Use a data cable, straight to the computer, not through a hub. Quit other apps that use MIDI. Switch the FM-1 on and press Install again.</p>
-                <p><b>Start update mode by hand.</b> In update mode, the screen stays black and the FM-1 waits for new firmware. Switch the FM-1 off. Hold OCT&minus; and switch it on. When the key lights flash three times and the screen stays black, it is in update mode: press Install. To leave without installing, switch the FM-1 off and on. This works with Sornyak, or ChoralRoot 0.16 or later.</p>
-                <p><b>One long flash instead of three?</b> Switch off for 10 seconds and try once more. A second long flash means the FM-1 can’t start update mode by itself. Until you switch it off, it appears as the USB disk described below.</p>
-                <p><b>While Sornyak runs,</b> you can also hold OCT&minus;, OCT+ and HOME for five seconds. A countdown appears; let go to cancel. When it ends, the FM-1 is in update mode.</p>
+                <p data-ru="<b>Сначала кабель.</b> Кабель с данными, напрямую, без хаба. Закрой другие MIDI-программы и нажми «Установить» снова."><b>Check the cable first.</b> A data cable, straight in, no hub. Quit other MIDI apps and press Install again.</p>
+                <p data-ru="<b>Режим обновления вручную.</b> Выключи FM-1, зажми OCT&minus; и включи. Три вспышки и чёрный экран: нажми «Установить». Выйти: выключить и включить."><b>Update mode by hand.</b> Switch the FM-1 off, hold OCT&minus; and switch it on. Three flashes and a black screen: press Install. To leave, switch it off and on.</p>
+                <p data-ru="<b>Одна долгая вспышка?</b> Выключи на 10 секунд и попробуй ещё раз."><b>One long flash?</b> Switch off for 10 seconds and try again.</p>
               </div>
               <div>
-                <p><b>A screen that says SAFE MODE?</b> The firmware crashed twice while starting, so it now starts without your saved data. That data stays untouched. Back up and Install both work in safe mode. To try your saved data again, switch the FM-1 off and on.</p>
-                <p><b>A black screen, and a USB disk called WL82 UBOOT1.00</b> (USB ID 4C4A:8057) instead of the FM-1? That is the chip’s ROM boot mode. The firmware doesn’t start, and this page can’t reach the FM-1 in this mode. Don’t format that disk. The <a href="https://github.com/Quixotic7/MvaveFM1Unbricker" target="_blank" rel="noopener">MvaveFM1Unbricker</a> tool can put the official V15 back over the same cable.</p>
-                <p><b>Nothing shows up at all, not even that disk?</b> Then the way back is hardware: the FM-1 Transporter, a small RP2040 board on the USB lines. See <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>.</p>
+                <p data-ru="<b>Надпись SAFE MODE?</b> Прошивка дважды упала при старте и запустилась без твоих данных. Они целы: выключи и включи FM-1."><b>SAFE MODE on the screen?</b> It crashed twice while starting, so it started without your data. The data is untouched: switch off and on.</p>
+                <p data-ru="<b>Чёрный экран и диск WL82 UBOOT1.00?</b> Не форматируй его. Заводскую прошивку вернёт <a href=&quot;https://github.com/Quixotic7/MvaveFM1Unbricker&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>MvaveFM1Unbricker</a>."><b>A black screen and a USB disk called WL82 UBOOT1.00?</b> Don’t format it. <a href="https://github.com/Quixotic7/MvaveFM1Unbricker" target="_blank" rel="noopener">MvaveFM1Unbricker</a> puts the official firmware back.</p>
+                <p data-ru="<b>Вообще ничего?</b> Тогда помогает железо: <a href=&quot;https://github.com/kurogedelic/FM-1-transporter&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>FM-1-transporter</a>."><b>Nothing at all?</b> Then it takes hardware: <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>.</p>
               </div>
             </div>
           </div>
         </details>
         <details class="fold" id="own">
-          <summary>Another version, or a build of your own</summary>
+          <summary data-ru="Другая версия или своя сборка">Another version, or your own build</summary>
           <div class="fold__body">
             <div class="versions" id="versions" role="group" aria-label="Released versions" hidden></div>
             <div class="notes" id="notes"></div>
-            <p id="rel-none">Testing your own build? Choose its .fwsc file here.</p>
-            <p id="rel-some" hidden>Or choose a build of your own:</p>
+            <p id="rel-none" data-ru="Своя сборка? Выбери её файл .fwsc.">Your own build? Choose its .fwsc file.</p>
+            <p id="rel-some" hidden data-ru="Или своя сборка:">Or a build of your own:</p>
             <div class="filepick">
-              <button class="btn btn--secondary" id="pkg-pick" type="button">Choose a .fwsc file</button>
+              <button class="btn btn--secondary" id="pkg-pick" type="button" data-ru="Выбрать файл .fwsc">Choose a .fwsc file</button>
               <span class="fname" id="pkg-name">No file chosen</span>
               <input id="pkg-file" type="file" accept=".fwsc" hidden>
             </div>
             <p class="pkg" id="pkg-own" role="status"></p>
             <p class="caption" id="pkg-sum"></p>
-            <div class="actions"><a class="btn btn--primary" href="#install" data-install>Install on your FM-1</a></div>
+            <div class="actions"><a class="btn btn--primary" href="#install" data-install data-ru="Установить на FM-1">Install on your FM-1</a></div>
           </div>
         </details>
         <details class="fold" id="check">
-          <summary>Which firmware is on my FM-1?</summary>
+          <summary data-ru="Какая прошивка сейчас на FM-1?">Which firmware is on my FM-1?</summary>
           <div class="fold__body">
             <div class="actions">
-              <button class="btn btn--secondary" id="check-go" type="button" disabled>Ask the FM-1</button>
+              <button class="btn btn--secondary" id="check-go" type="button" disabled data-ru="Спросить FM-1">Ask the FM-1</button>
               <p class="unit" id="unit" role="status" hidden></p>
             </div>
-            <details class="log-fold"><summary>Show the log</summary><pre class="log" id="log"></pre></details>
+            <details class="log-fold"><summary>Log</summary><pre class="log" id="log"></pre></details>
           </div>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- 7 FAQ: the questions left -->
-  <section class="section" id="faq" aria-labelledby="faq-title">
+  <!-- 5 questions -->
+  <section class="section sy-band" id="faq" aria-labelledby="faq-title">
     <div class="container container--narrow">
       <div class="section-head">
-        <p class="eyebrow"><span class="ramp ramp--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>FAQ</p>
-        <h2 class="display-2" id="faq-title">Questions</h2>
+        <p class="eyebrow sy-eyebrow" data-ru="Ярус 4 · Вопросы">Tier 4 · Questions</p>
+        <h2 class="display-2" id="faq-title" data-ru="Коротко о главном">The short answers</h2>
       </div>
       <details class="fold">
-        <summary>Which computers work?</summary>
-        <div class="fold__body"><p>The installer works in Chrome or Edge on a computer: Windows, macOS, Linux or ChromeOS. On a phone, you can still <a href="play/">try it in the browser</a>.</p></div>
+        <summary data-ru="Мои звуки и паттерны сохранятся?">Will I keep my sounds and patterns?</summary>
+        <div class="fold__body"><p data-ru="Звуки и настройки да. Паттерны из CoralFlower новый секвенсор не читает, они начнутся пустыми, но остаются в резервной копии. С заводской прошивки звуки перенести нельзя.">Sounds and settings, yes. Patterns from CoralFlower aren’t read by the new sequencer and start empty, but they stay in your backup file. Sounds from the official firmware can’t be carried over.</p></div>
       </details>
       <details class="fold">
-        <summary>Will I lose my sounds?</summary>
-        <div class="fold__body"><p>From Sornyak, ChoralRoot or Felucca: no. An update keeps Sornyak’s sounds, and the installer saves the others to a file first. From the official firmware: Sornyak can’t use its sounds, and this page can’t save them.</p></div>
+        <summary data-ru="Поверх чего можно ставить?">What can I install it over?</summary>
+        <div class="fold__body"><p data-ru="Заводская прошивка M-VAVE, CoralFlower, ChoralRoot, Felucca и Melodee. Для обновления просто вернись сюда и нажми «Установить».">The official M-VAVE firmware, CoralFlower, ChoralRoot, Felucca and Melodee. To update later, come back and press Install.</p></div>
       </details>
       <details class="fold">
-        <summary>Which firmware can I install over?</summary>
-        <div class="fold__body"><p>The official M-VAVE firmware, ChoralRoot, Felucca and Melodee. To keep your FM-1 safe, the installer refuses early test builds such as Sloop.</p></div>
+        <summary data-ru="А если что-то сломается?">What if something breaks?</summary>
+        <div class="fold__body"><p data-ru="Почти никогда. Подключи кабель и нажми «Установить» снова, а если FM-1 не находится, смотри «<a href=&quot;#dark&quot;>Устройство не найдено</a>».">Almost never. Plug the cable back in and press Install again. If the FM-1 doesn’t show up, see “<a href="#dark">Device not found</a>”.</p></div>
       </details>
       <details class="fold">
-        <summary>How do I go back to the official firmware?</summary>
-        <div class="fold__body"><p>Download the official FM-1 V15 file from <span class="nowrap">m-vave.com</span>. Then open “<a href="#stock">Return to the official firmware</a>” on this page, choose that file and press “Back up and return to official V15”.</p></div>
-      </details>
-      <details class="fold">
-        <summary>How do I update?</summary>
-        <div class="fold__body"><p>Come back to this page and press Install. It picks the newest version and keeps your sounds.</p></div>
-      </details>
-      <details class="fold">
-        <summary>The install stopped. Is my FM-1 broken?</summary>
-        <div class="fold__body"><p>Almost never. Plug the cable back in and press Install again. If the FM-1 doesn’t show up, see “<a href="#dark">Device not found</a>”.</p></div>
-      </details>
-      <details class="fold">
-        <summary>What does it cost?</summary>
-        <div class="fold__body"><p>Nothing. There are no ads and no paid version. If you enjoy it, you can <a href="#support">support it</a>.</p></div>
+        <summary data-ru="Сколько стоит?">What does it cost?</summary>
+        <div class="fold__body"><p data-ru="Ничего. Если понравилось, <a href=&quot;#hi&quot; data-hi>напиши мне</a>: что играешь, что сломалось, чего не хватает.">Nothing. If you like it, <a href="#hi" data-hi>say hi</a>: tell me what you play, what broke and what’s missing.</p></div>
       </details>
     </div>
   </section>
 
-  <!-- 8 the end: one more chance to act -->
-  <section class="section scope-accent final" aria-labelledby="final-title">
-    <div class="container final__inner">
-      <img class="pixel-icon pixel-icon--xl" src="favicon.svg" width="96" height="96" alt="">
-      <h2 class="display-2" id="final-title">Ready to play?</h2>
-      <p class="lead">Install it now, or try it in the browser first.</p>
-      <div class="actions final__actions">
-        <a class="btn btn--primary btn--lg" href="#install" data-install>Install on your FM-1</a>
-        <a class="btn btn--secondary btn--lg" href="play/">Try it in your browser</a>
+  <!-- 6 friends: what is Sornyak's own, and whose shoulders it stands on -->
+  <section class="section" id="friends" aria-labelledby="friends-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow sy-eyebrow" data-ru="Корона · Друзья">The crown · Friends</p>
+        <h2 class="display-2" id="friends-title" data-ru="Sornyak вырос на CoralFlower">Sornyak grew out of CoralFlower</h2>
+      </div>
+      <div class="grid grid--2 sy-friends">
+        <div class="card">
+          <h3 class="card__title" data-ru="Что нового в Sornyak">What Sornyak adds</h3>
+          <ul class="sy-list">
+            <li data-ru="Две ночные сцены вместо садовых растений: лосик с фонариком и сорняк.">Two night scenes instead of CoralFlower’s plants: the moose with a torch, and the Sornyak.</li>
+            <li data-ru="Секвенсор с дорожками HIGH, MID, LOW и DRUMS, у каждой свой звук; HOME как пятый, живой инструмент.">A sequencer with HIGH, MID, LOW and DRUMS tracks, each with its own sound; HOME as a fifth, live instrument.</li>
+            <li data-ru="Смена бита из драм-машины под играющим паттерном, без остановки.">Changing the beat from the rhythm machine under a playing pattern, without a stop.</li>
+            <li data-ru="Новый старт с кометой, арпеджио «Sornyak», встроенный сэмплер, визуал для проектора.">A comet at the start, the “Sornyak” arp pattern, a built-in sampler, and visuals for a projector.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="card__title" data-ru="Спасибо">Thank you</h3>
+          <ul class="sy-list">
+            <li data-ru="<a href=&quot;https://github.com/FicusFicusov/CoralFlower&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>CoralFlower</a> от FicusFicusov: инструмент, аккорды и библиотека звуков, на которой играет Sornyak."><a href="https://github.com/FicusFicusov/CoralFlower" target="_blank" rel="noopener">CoralFlower</a> by FicusFicusov: the instrument, the chords and the sound library Sornyak plays.</li>
+            <li data-ru="<a href=&quot;https://github.com/Quixotic7/ChoralRootFM1&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>ChoralRoot FM-1</a> от Quixotic7, <a href=&quot;https://github.com/hugelton/Felucca&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Felucca</a> от Leo Kuroshita (Hügelton Instruments) и FM-движок <a href=&quot;https://github.com/keremimo/melodee&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Melodee</a> от Kerem Kilic."><a href="https://github.com/Quixotic7/ChoralRootFM1" target="_blank" rel="noopener">ChoralRoot FM-1</a> by Quixotic7, <a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener">Felucca</a> by Leo Kuroshita (Hügelton Instruments), and the FM engine of <a href="https://github.com/keremimo/melodee" target="_blank" rel="noopener">Melodee</a> by Kerem Kilic.</li>
+            <li data-ru="Лосик кивает «Смешарикам», а идея аккордов вдохновлена Orchid от Telepathic Instruments.">The moose is a nod to the Russian cartoon <i>Smeshariki</i>; the chord idea is inspired by the Telepathic Instruments Orchid.</li>
+            <li data-ru="Шрифты Departure Mono, Pixelify Sans и Inter Tight (SIL OFL 1.1).">Fonts: Departure Mono, Pixelify Sans and Inter Tight (SIL OFL 1.1).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sy-final">
+        <a class="btn btn--primary btn--lg" href="#install" data-install data-ru="Установить на FM-1">Install on your FM-1</a>
+        <a class="btn btn--secondary btn--lg" href="play/" data-ru="Поиграть в браузере">Play in the browser</a>
       </div>
     </div>
   </section>
@@ -391,50 +339,40 @@
 
 <footer class="site-footer">
   <div class="container">
-    <section class="supportcard" id="support" aria-label="Support CoralFlower">
-      <div>
-        <b>Support CoralFlower</b>
-        <span>Sornyak is a fork of CoralFlower, and has no ads and no paid version. Donations here go to CoralFlower’s author.</span>
-      </div>
-      <button id="supportBtn2" class="btn btn--support" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.35 20.13c-.76.69-1.93.69-2.69-.01l-.11-.1C5.3 15.27 1.87 12.16 2 8.28c.06-1.7.93-3.33 2.34-4.29 2.64-1.8 5.9-.96 7.66 1.1 1.76-2.06 5.02-2.91 7.66-1.1 1.41.96 2.28 2.59 2.34 4.29.14 3.88-3.3 6.99-8.55 11.76z"/></svg>Support</button>
-    </section>
     <div class="site-footer__grid">
       <div>
-        <p><a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt=""><span><span class="brand-a">Sorn</span><span class="brand-b">yak</span></span></a></p>
-        <p>Sornyak is a fork of <a href="https://github.com/FicusFicusov/CoralFlower" target="_blank" rel="noopener">CoralFlower</a>. CoralFlower is built on ChoralRoot FM-1 by its contributors, <a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener">Felucca</a> by Leo Kuroshita (Hügelton Instruments) and the FM engine of Melodee. It is free software under the <a href="firmware/LICENSE">GPL-3.0</a>, with no warranty. Each firmware file also contains three JieLi AC79 SDK files under Apache-2.0. Fonts: Departure Mono and Inter Tight, under the SIL OFL 1.1.</p>
-        <p>M-VAVE and FM-1 are trademarks of their respective owners. Orchid is a product of Telepathic Instruments. Sornyak is not affiliated with M-VAVE, Cuvave or Telepathic Instruments.</p>
+        <p><span class="sy-title sy-title--sm"><i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></span></p>
+        <p data-ru="Свободная прошивка под <a href=&quot;firmware/LICENSE&quot;>GPL-3.0</a>, без гарантий. В каждом файле прошивки три файла JieLi AC79 SDK под Apache-2.0.">Free software under the <a href="firmware/LICENSE">GPL-3.0</a>, with no warranty. Each firmware file also holds three JieLi AC79 SDK files under Apache-2.0.</p>
+        <p data-ru="M-VAVE и FM-1 принадлежат их владельцам. Orchid это продукт Telepathic Instruments. Sornyak не связан с M-VAVE, Cuvave или Telepathic Instruments.">M-VAVE and FM-1 are trademarks of their owners. Orchid is a product of Telepathic Instruments. Sornyak is not affiliated with M-VAVE, Cuvave or Telepathic Instruments.</p>
       </div>
       <nav aria-labelledby="foot-site">
-        <h2 id="foot-site">Site</h2>
+        <h2 id="foot-site" data-ru="Сайт">Site</h2>
         <ul>
-          <li><a href="play/">Play in the browser</a></li>
-          <li><a href="#install">Install</a></li>
-          <li><a href="https://github.com/FicusFicusov/CoralFlower/releases" target="_blank" rel="noopener">Releases</a></li>
-          <li><a href="https://github.com/FicusFicusov/CoralFlower" target="_blank" rel="noopener">Source code</a></li>
-          <li><a href="https://github.com/FicusFicusov/CoralFlower/blob/main/LICENSING.md" target="_blank" rel="noopener">All licences</a></li>
+          <li><a href="play/" data-ru="Поиграть в браузере">Play in the browser</a></li>
+          <li><a href="https://github.com/polrus/CoralFlower/releases" target="_blank" rel="noopener" data-ru="Версии">Releases</a></li>
+          <li><a href="https://github.com/polrus/CoralFlower" target="_blank" rel="noopener" data-ru="Исходный код">Source code</a></li>
+          <li><a href="https://github.com/polrus/CoralFlower/blob/main/LICENSING.md" target="_blank" rel="noopener" data-ru="Все лицензии">All licences</a></li>
         </ul>
       </nav>
       <nav aria-labelledby="foot-contact">
-        <h2 id="foot-contact">CoralFlower’s author</h2>
+        <h2 id="foot-contact" data-ru="Написать">Say hi</h2>
         <ul>
-          <li><a href="https://t.me/ficusficusov" target="_blank" rel="noopener">Telegram channel</a></li>
-          <li><a href="mailto:iambemoli@gmail.com">iambemoli@gmail.com</a></li>
-          <li><a href="https://github.com/FicusFicusov/CoralFlower/issues" target="_blank" rel="noopener">GitHub issues</a></li>
+          <li><a href="https://t.me/porus_void" target="_blank" rel="noopener">Telegram @porus_void</a></li>
+          <li><a href="mailto:porus.void@gmail.com">porus.void@gmail.com</a></li>
+          <li><a href="https://github.com/polrus/CoralFlower/issues" target="_blank" rel="noopener" data-ru="Задачи на GitHub">GitHub issues</a></li>
         </ul>
       </nav>
     </div>
   </div>
 </footer>
 
-<dialog id="donate" class="donate" aria-labelledby="donateTitle">
+<dialog id="hi" class="donate" aria-labelledby="hiTitle">
   <form method="dialog"><button class="x" aria-label="Close">&times;</button></form>
-  <h2 id="donateTitle">Support CoralFlower</h2>
-  <p>Sornyak is a fork of CoralFlower. These wallets and contacts are CoralFlower’s author’s: a donation funds CoralFlower, the project Sornyak is built on. A donation is not a payment.</p>
-  <div id="wallets"></div>
-  <p class="fine">Send only the coin shown, on the network shown; anything else will be lost. A crypto transfer is a voluntary gift: nothing is sold in return.</p>
-  <h3>Contact</h3>
-  <a class="opt" href="https://t.me/ficusficusov" target="_blank" rel="noopener"><span class="glyph" aria-hidden="true">&#10148;</span><span class="tx"><span class="nm">Telegram channel</span><span class="ad">t.me/ficusficusov</span></span><span class="go">&#8599;</span></a>
-  <a class="opt" href="mailto:iambemoli@gmail.com"><span class="glyph" aria-hidden="true">@</span><span class="tx"><span class="nm">Email</span><span class="ad">iambemoli@gmail.com</span></span><span class="go">&#8599;</span></a>
+  <h2 id="hiTitle" data-ru="Привет от сорняка">Hi from the weed</h2>
+  <p data-ru="Сыграл что-то? Нашёл баг? Хочешь фичу? Пиши, лосик передаст.">Played something? Found a bug? Want a feature? Write to me, the moose will pass it on.</p>
+  <a class="opt" href="https://t.me/porus_void" target="_blank" rel="noopener"><span class="glyph" aria-hidden="true">&#10148;</span><span class="tx"><span class="nm">Telegram</span><span class="ad">@porus_void</span></span><span class="go">&#8599;</span></a>
+  <a class="opt" href="mailto:porus.void@gmail.com"><span class="glyph" aria-hidden="true">@</span><span class="tx"><span class="nm">Email</span><span class="ad">porus.void@gmail.com</span></span><span class="go">&#8599;</span></a>
+  <a class="opt" href="https://github.com/polrus/CoralFlower/issues" target="_blank" rel="noopener"><span class="glyph" aria-hidden="true">#</span><span class="tx"><span class="nm">GitHub</span><span class="ad" data-ru="задача в репозитории">an issue in the repository</span></span><span class="go">&#8599;</span></a>
 </dialog>
 <script type="module">
 import { Package, productOf, logicalImage, sha256hex, crc16, validateStockPackage, STOCK_V15_SIZE, STOCK_APP_SIZE } from "./fm1pkg.js";
@@ -484,7 +422,7 @@ const TEXT = {
     pkgRelOk: "Ready to install Sornyak {version}. The file matches the released one.",
     pkgSum: "SHA-256 {sum}",
     pkgNotFm1: "{name} isn’t an FM-1 firmware file (.fwsc). Choose another file.",
-    pkgStock: "{name} is the official M-VAVE firmware ({id}), not Sornyak. To go back to it, use “Return to the official firmware” below.",
+    pkgStock: "{name} is the official M-VAVE firmware ({id}), not Sornyak. To go back to it, use “Back to the official firmware” below.",
     pkgIdentity: "{name} isn’t a Sornyak package: it’s made for {id}. Choose a Sornyak build.",
     pkgNoLoader: "{name} isn’t a complete Sornyak build. Choose another file.",
     pkgLayout: "{name} isn’t a complete Sornyak build. Choose another file.",
@@ -524,13 +462,85 @@ const TEXT = {
     stockDnSaved: "Sornyak’s sounds, patterns and settings are in the backup saved before the write: {file}.",
     stockDnEarlier: "No backup was saved this time. Sornyak’s sounds, patterns and settings are in the backup you saved earlier.",
   },
+  ru: {
+    nomidi: "Этот браузер не видит FM-1. Открой страницу в Chrome или Edge на компьютере.",
+    denied: "Браузер запретил MIDI. Нажми на значок слева от адреса, разреши MIDI-устройства и нажми кнопку снова.",
+    notfound: "FM-1 не найден. Проверь кабель (с данными, напрямую в компьютер), включи FM-1, закрой другие MIDI-программы и попробуй снова.",
+    model: "Подключённое устройство не FM-1.",
+    lost: "USB-соединение пропало. Подключи кабель и нажми «Установить» снова.",
+    stopped: "FM-1 перестал отвечать. Подключи кабель и нажми «Установить» снова.",
+    noloader: "FM-1 не перешёл в режим обновления. Подключи кабель и нажми «Установить» снова. В режиме обновления FM-1 ждёт, пока запись не закончится.",
+    noreturn: "После записи FM-1 не вернулся. Выключи и включи его.",
+    mismatch: "Установлено, но FM-1 сообщает другую прошивку: ",
+    badreq: "FM-1 запросил данные, которых нет в файле. Подключи кабель и нажми «Установить» снова.",
+    error: "Ошибка: ",
+    leave: "Идёт запись в FM-1. Не закрывай страницу.",
+    cancelled: "Отменено. Ничего не записано.",
+    start: "Начинаем",
+    verify: "FM-1 проверяет файл",
+    loader: "Переход в режим обновления",
+    write: "Запись. Не отключай FM-1.",
+    reboot: "Перезапуск",
+    done: "Готово",
+    installV: "Установить на FM-1",
+    installNone: "Установить на FM-1",
+    noFile: "Файл не выбран",
+    newest: "Новейшая",
+    noRelease: "Версий пока нет: первая ещё тестируется.",
+    pkgChecking: "Проверяю {name} …",
+    pkgOk: "Можно ставить {name}. Браузер проверил файл: целая, неповреждённая сборка Sornyak.",
+    pkgRelOk: "Можно ставить Sornyak {version}. Файл совпадает с выпущенным.",
+    pkgSum: "SHA-256 {sum}",
+    pkgNotFm1: "{name} не файл прошивки FM-1 (.fwsc). Выбери другой файл.",
+    pkgStock: "{name} это заводская прошивка M-VAVE ({id}), а не Sornyak. Чтобы вернуть её, открой «Вернуть заводскую прошивку» ниже.",
+    pkgIdentity: "{name} не сборка Sornyak: она для {id}. Выбери сборку Sornyak.",
+    pkgNoLoader: "{name} не полная сборка Sornyak. Выбери другой файл.",
+    pkgLayout: "{name} не полная сборка Sornyak. Выбери другой файл.",
+    pkgDamaged: "{name} повреждён ({detail}). Скачай его заново.",
+    pkgBadHash: "Файл Sornyak {version} не совпадает с выпущенным. Обнови страницу.",
+    pkgRead: "Не удалось прочитать {name}: {detail}",
+    download: "Скачать {file}",
+    backup: "Сохраняю копию ",
+    backupSaved: "Копия сохранена: ",
+    noBackup: "С этого FM-1 копию отсюда не сделать (на нём заводская прошивка или старая Felucca).",
+    noBackupCf: "Эта сборка Sornyak не умеет делать копию, поэтому установка идёт без неё. Звуки и настройки в безопасности: обновление переписывает только прошивку.",
+    noBackupConfirm: "Не удалось сохранить копию FM-1. Ставить без копии? Сохранённые звуки, паттерны и настройки могут пропасть.",
+    restoreOffer: "Sornyak установлен. Восстановить только что сохранённую копию (настройки, свои звуки, FM6-патчи)?",
+    restoreConfirm: "Восстановить эту копию на FM-1? Она заменит то, что на нём сохранено, и FM-1 перезапустится.",
+    restoring: "Восстанавливаю ",
+    restoreBusy: "Останови луп на FM-1, чтобы продолжить восстановление",
+    restored: "Восстановлено: ",
+    restoreSkipped: " (эта прошивка не использует, осталось в файле: ",
+    badBackup: "Это не подходящий файл копии: ",
+    forceConfirm: "Всё равно ставить Sornyak поверх {name}? Это не поддерживается. Такая установка уже однажды оставила FM-1 незапускающимся (спасение: github.com/Quixotic7/MvaveFM1Unbricker). Продолжай, только если сможешь восстановить FM-1 сам.",
+    cnTesting: "Ищу FM-1. Ничего не записывается.",
+    cnCf: "На твоём FM-1 {name}. Установка Sornyak сохранит твои звуки и настройки.",
+    cnOther: "На твоём FM-1 {name}. Sornyak можно поставить поверх.",
+    cnLoader: "FM-1 в режиме обновления ({identity}): обновление прервалось или его запустили вручную. Нажми «Установить», чтобы дописать.",
+    dnRuns: "Готово. На FM-1 теперь {name}.",
+    dnPlain: "Готово. Sornyak установлен.",
+    dnOther: "Записано, но FM-1 сообщает, что на нём {name}.",
+    stockNeedBackup: "С FM-1 в режиме обновления копию не сделать. Отметь «Я заканчиваю прерванное обновление», только если копия у тебя уже есть.",
+    stockValid: "Файл заводской V15 в порядке. Готово.",
+    stockConfirm: "Копия сохранена на этом компьютере? Тогда ставим заводскую V15. Заводская прошивка не читает данные Sornyak.",
+    stockError: "Это не файл заводской прошивки: ",
+    stockWrongFile: "Выбери неизменённый заводской файл FM-1 V15 (FM-1.fwsc).",
+    stockDnLine: "На FM-1 теперь заводская V15 ({identity}).",
+    stockDnSaved: "Звуки, паттерны и настройки Sornyak в копии, сохранённой перед записью: {file}.",
+    stockDnEarlier: "В этот раз копия не сохранялась. Звуки, паттерны и настройки Sornyak в копии, которую ты сохранил раньше.",
+  },
 };
-const lang = "en";
-const t = (k) => TEXT[lang][k];
+/* the page's language (the header's button: document.documentElement.lang, "en" or "ru"); a message missing in it,
+ * the English */
+const pageLang = () => (document.documentElement.lang === "ru" ? "ru" : "en");
+const t = (k) => TEXT[pageLang()][k] ?? TEXT.en[k];
 const tv = (k, vals) => Object.entries(vals).reduce((s, [a, v]) => s.split(`{${a}}`).join(String(v)), t(k));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const dateText = (iso) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ""); return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : ""; };
+const MONTHS = {
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  ru: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+};
+const dateText = (iso) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ""); return m ? `${Number(m[3])} ${MONTHS[pageLang()][Number(m[2]) - 1]} ${m[1]}` : ""; };
 
 // where the messages go: the installer in the first screen, the "Back up and restore" tool or the "Return to the
 // official firmware" tool (each its own status line, far below the first screen; the last one its own log too).
@@ -619,7 +629,7 @@ async function identify(up) {
   return { ...classifyFirmware(id.text, info && info.version), identity: id.text, version: info && info.version };
 }
 const failSay = (e) => {
-  if (e && e.code && TEXT[lang][e.code]) sayK(e.code, e.code === "noBackup" ? "" : e.detail || "");
+  if (e && e.code && TEXT.en[e.code]) sayK(e.code, e.code === "noBackup" ? "" : e.detail || "");
   else sayK("error", e && e.message);
   log(String(e && e.stack || e));
 };
@@ -1021,67 +1031,66 @@ const ready = loadReleases().then((list) => {
   pick = { rel: releases[0], label: `Sornyak ${releases[0].version}`, file: releases[0].file }; renderPick();
 });
 window.installerReady = ready;                    // (the tests wait for it)
+addEventListener("sy-lang", () => { renderPick(); if (!pick) { $("pkg-name").textContent = t("noFile"); } });   // (the page's language turned)
 </script>
 <script>
-/* Support: the owner's wallets and contacts in a dialog (the "Support" buttons). The coin badges and the addresses
- * are the owner's (their ear-training page's donation dialog). A row copies its address. */
+/* The page: its language (the header's RU / EN: a text's Russian in data-ru, its English what the page has; kept for
+ * the next visit, a Russian browser starts in Russian), "Say hi", the growing Sornyak, every "Install on your FM-1"
+ * button below the first screen pressing the first one, the header's Install once that one is out of sight, and a
+ * link to a folded tool or answer opening it. */
 (() => {
-const _coin=(bg,g)=>`<svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="12" r="12" fill="${bg}"/>${g}</svg>`;
-const ICO={
-  btc:_coin('#F7931A','<path fill="#fff" d="M15.5 10.4c.2-1.36-.84-2.1-2.26-2.58l.46-1.85-1.13-.28-.45 1.8c-.3-.07-.6-.14-.9-.2l.45-1.82-1.12-.28-.46 1.85c-.24-.05-.48-.11-.71-.17l-1.56-.39-.3 1.2s.84.2.82.2c.46.12.54.42.53.66l-.53 2.12c.03.01.07.02.12.04l-.12-.03-.74 2.96c-.06.14-.2.35-.52.27.01.02-.82-.2-.82-.2l-.56 1.29 1.47.36c.27.07.54.14.8.21l-.46 1.87 1.12.28.46-1.85c.31.08.6.16.9.23l-.46 1.84 1.13.28.46-1.86c1.92.36 3.37.22 3.98-1.52.49-1.4-.02-2.2-1.03-2.73.73-.17 1.29-.65 1.44-1.65zm-2.57 3.6c-.35 1.4-2.7.64-3.46.45l.62-2.48c.76.19 3.2.56 2.84 2.03zm.35-3.62c-.32 1.27-2.27.63-2.9.47l.56-2.25c.63.16 2.67.45 2.34 1.78z"/>'),
-  eth:_coin('#627EEA','<path fill="#fff" fill-opacity=".9" d="M12 4 7.5 12l4.5-2.15z"/><path fill="#fff" d="M12 4v5.85L16.5 12z"/><path fill="#fff" fill-opacity=".9" d="M12 15.4 7.5 12.9 12 20z"/><path fill="#fff" d="M12 20v-4.6L16.5 12.9z"/><path fill="#fff" fill-opacity=".55" d="M12 14.5 16.5 12 12 9.85z"/><path fill="#fff" fill-opacity=".8" d="M7.5 12 12 14.5V9.85z"/>'),
-  ltc:_coin('#345D9D','<g fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.6 6.8 11 16.8h5"/><path d="M8.8 12.6 15 10.7"/></g>'),
-  doge:_coin('#C2A633','<g fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 6.8h3c2.7 0 4.5 2 4.5 5.2s-1.8 5.2-4.5 5.2h-3z"/><path d="M7.4 12h4.2"/></g>'),
-  pol:_coin('#8247E5','<path fill="#fff" d="M15.4 9.9a1.1 1.1 0 0 0-1.1 0l-2.5 1.46-1.7.96-2.5 1.46a1.1 1.1 0 0 1-1.1 0l-1.98-1.15a1.1 1.1 0 0 1-.55-.95V9.36c0-.4.2-.77.55-.96l1.95-1.13a1.1 1.1 0 0 1 1.1 0l1.95 1.13c.34.19.55.56.55.96v1.46l1.7-.99V8.37c0-.39-.2-.76-.55-.95l-3.6-2.1a1.1 1.1 0 0 0-1.1 0L2.8 7.42a1.1 1.1 0 0 0-.55.95v4.22c0 .39.2.76.55.95l3.66 2.12a1.1 1.1 0 0 0 1.1 0l2.5-1.44 1.7-.99 2.5-1.44a1.1 1.1 0 0 1 1.1 0l1.96 1.13c.34.2.55.56.55.96v2.26c0 .39-.2.76-.55.95l-1.95 1.14a1.1 1.1 0 0 1-1.1 0l-1.95-1.13a1.1 1.1 0 0 1-.55-.96v-1.44l-1.7.99v1.46c0 .39.2.76.55.95l3.66 2.12a1.1 1.1 0 0 0 1.1 0l3.66-2.12c.34-.19.55-.56.55-.95v-4.23c0-.39-.2-.76-.55-.95L15.4 9.9z"/>'),
-  ada:_coin('#0033AD','<g fill="#fff"><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="6.6" r=".95"/><circle cx="12" cy="17.4" r=".95"/><circle cx="7.3" cy="9.3" r=".95"/><circle cx="16.7" cy="9.3" r=".95"/><circle cx="7.3" cy="14.7" r=".95"/><circle cx="16.7" cy="14.7" r=".95"/><circle cx="6" cy="12" r=".65"/><circle cx="18" cy="12" r=".65"/><circle cx="9.7" cy="7.9" r=".55"/><circle cx="14.3" cy="7.9" r=".55"/><circle cx="9.7" cy="16.1" r=".55"/><circle cx="14.3" cy="16.1" r=".55"/></g>'),
-  xlm:_coin('#000000','<circle cx="12" cy="12" r="11.2" fill="none" stroke="rgba(255,255,255,.28)"/><g fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M5.7 9.4a7.4 7.4 0 0 1 12.6 3.3"/><path d="M18.3 14.6A7.4 7.4 0 0 1 5.7 11.3"/></g><circle cx="12" cy="12" r="1.7" fill="#fff"/>'),
-  avax:_coin('#E84142','<path fill="#fff" d="M12.75 7.3c.5-.87 1.45-.87 1.95 0l3.8 6.6c.5.87.05 1.6-1 1.6h-1.75c-.55 0-.98-.27-1.2-.68l-2.6-4.55c-.3-.53-.3-1.15 0-1.7l.8-1.27z"/><path fill="#fff" d="M9 12.85c.5-.87 1.45-.87 1.9 0l1.65 2.85c.48.87.03 1.6-1 1.6H8.05c-1.02 0-1.47-.73-.98-1.6L9 12.85z"/>'),
+const $ = (id) => document.getElementById(id), go = $("go"), hero = $("install"), root = document.documentElement;
+
+/* the language */
+const texts = [...document.querySelectorAll("[data-ru]")];
+for (const el of texts) el.dataset.en = el.innerHTML;
+const langBtn = $("lang");
+const setLang = (l) => {
+  root.lang = l;
+  for (const el of texts) el.innerHTML = l === "ru" ? el.dataset.ru : el.dataset.en;
+  langBtn.textContent = l === "ru" ? "EN" : "RU";
+  document.title = l === "ru" ? "Sornyak: прошивка для аккордов на M-VAVE FM-1" : "Sornyak: chord firmware for the M-VAVE FM-1";
+  try { localStorage.setItem("sy-lang", l); } catch (_) {}
+  dispatchEvent(new Event("sy-lang"));
 };
-const WALLETS = [
-  { name:'Bitcoin',   net:'BTC',     icon:ICO.btc,  addr:'bc1qvzuw988uzyh8k3pzy8gzduhc3cn4g6lvusj9w0' },
-  { name:'Ethereum',  net:'ERC-20',  icon:ICO.eth,  addr:'0x1727c960db92Dc4711ff1a7e8f082D89A3e2D4dA' },
-  { name:'Litecoin',  net:'LTC',     icon:ICO.ltc,  addr:'ltc1qpjymg8hzftjrv6z3ymy5puv9e2t5ljwnqlv72l' },
-  { name:'Dogecoin',  net:'DOGE',    icon:ICO.doge, addr:'D8TyowZszSJiYEKKGuiFLCW3UtcYKvCZuZ' },
-  { name:'Polygon',   net:'PoS',     icon:ICO.pol,  addr:'0x1727c960db92Dc4711ff1a7e8f082D89A3e2D4dA' },
-  { name:'Cardano',   net:'ADA',     icon:ICO.ada,  addr:'addr1qxp55k3knqydjkqpt888j8hq4j5mypfsxj68h4qh57fhqcttfhmc443yydmfmze045tqn9zel5psad4rk669rjy3syxsya00ml' },
-  { name:'Stellar',   net:'XLM',     icon:ICO.xlm,  addr:'GDFPGXJIN3RU2CKZGHMVM23L4NKSFY5BEIO23SOJVTIOTNYBIZDUDJ4L' },
-  { name:'Avalanche', net:'C-Chain', icon:ICO.avax, addr:'0x1727c960db92Dc4711ff1a7e8f082D89A3e2D4dA' },
-];
-const $ = (id) => document.getElementById(id), dlg = $("donate"), box = $("wallets");
-/* the clipboard API where it is allowed; else (refused: an embedded browser, a page not over https) a selected
- * textarea inside the dialog (outside it, the open modal makes the page inert: nothing there can be selected) */
-const copyOld = (t) => {
-  const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;opacity:0";
-  dlg.appendChild(a); a.select();
-  try { document.execCommand("copy"); } catch (_) {}
-  a.remove();
-};
-const copy = (t) => {
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(() => copyOld(t));
-  else copyOld(t);
-};
-for (const w of WALLETS) {
-  const b = document.createElement("button"), short = w.addr.length > 20 ? w.addr.slice(0, 10) + "\u2026" + w.addr.slice(-6) : w.addr;
-  b.type = "button"; b.className = "opt"; b.title = w.addr;
-  b.innerHTML = `<span class="coin">${w.icon}</span><span class="tx"><span class="nm">${w.name} <i>${w.net}</i></span>` +
-                `<span class="ad">${short}</span></span><span class="go">copy</span>`;
-  b.onclick = () => {
-    copy(w.addr); b.classList.add("copied"); b.querySelector(".go").textContent = "copied \u2713";
-    setTimeout(() => { b.classList.remove("copied"); b.querySelector(".go").textContent = "copy"; }, 1600);
+let saved = null;
+try { saved = localStorage.getItem("sy-lang"); } catch (_) {}
+const first = saved || ((navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en");
+langBtn.addEventListener("click", () => setLang(root.lang === "ru" ? "en" : "ru"));
+if (first === "ru") setLang("ru");                 // (before the installer's module runs: it reads the language)
+
+/* Say hi */
+const hi = $("hi");
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-hi]");
+  if (!b) return;
+  e.preventDefault();
+  hi.showModal ? hi.showModal() : hi.setAttribute("open", "");
+});
+hi.addEventListener("click", (e) => { if (e.target === hi) hi.close(); });
+
+/* the Sornyak grows with the page: the stem as far as the page is read, a tier for each section passed, the crown at
+ * the end (with less motion asked for: all of it at once) */
+const svg = document.querySelector(".grow svg"), stem = svg && svg.querySelector(".grow__stem");
+if (stem) {
+  const len = stem.getTotalLength(), parts = [...svg.querySelectorAll("[data-at]")];
+  stem.style.strokeDasharray = `${len}`;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let queued = false;
+  const draw = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = still ? 1 : Math.min(1, Math.max(0.06, max > 0 ? (scrollY + innerHeight * 0.15) / max : 1));
+    stem.style.strokeDashoffset = `${len * (1 - p)}`;
+    for (const g of parts) g.classList.toggle("is-on", p >= Number(g.dataset.at));
+    svg.classList.toggle("is-shining", p >= 0.9);
   };
-  box.appendChild(b);
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
+  addEventListener("resize", draw);
+  draw();
 }
-const open = () => dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
-for (const id of ["supportBtn", "supportBtn2"]) $(id).addEventListener("click", open);
-dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   /* a click on the backdrop */
-})();
-</script>
-<script>
-/* The page: every "Install on your FM-1" button below the first screen presses the first one (the installer is there,
- * where its progress shows); the header's Install shows once that button is out of sight; a link to a folded tool or
- * answer opens it. */
-(() => {
-const $ = (id) => document.getElementById(id), go = $("go"), hero = $("install");
+
+/* the install buttons, the header's Install, the folds */
 for (const b of document.querySelectorAll("[data-install]")) b.addEventListener("click", (e) => {
   e.preventDefault();
   hero.scrollIntoView({ block: "start", behavior: "instant" });   // (a smooth scroll stops when the install starts)
@@ -1098,7 +1107,7 @@ const unfold = (hash) => {
 };
 document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
-  if (a) unfold(a.getAttribute("href"));
+  if (a && !a.hasAttribute("data-hi")) unfold(a.getAttribute("href"));
 });
 addEventListener("hashchange", () => unfold(location.hash));
 unfold(location.hash);

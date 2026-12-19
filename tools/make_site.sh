@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
-# CoralFlower's site, put together from its sources:   sh tools/make_site.sh OUT
-#   OUT/                 the first page (web/index.html: what CoralFlower is, and its installer), site.css, fonts/,
+# Sornyak's site, put together from its sources:   sh tools/make_site.sh OUT
+#   OUT/                 the first page (web/index.html: what Sornyak is, and its installer), site.css, fonts/,
 #                        the installer's modules (web/fm1*.js), the icons, images/ (the README's screens)
 #   OUT/play/            the emulator page (tools/emu/web/index.html) with its build (build/emu-web: build_web.sh first)
 #   OUT/install/         the old installer address, forwarding to /#install
@@ -18,7 +18,7 @@ for f in index.html emu.js keymap.js worklet.js coralflower.wasm; do
 done
 mkdir -p "$OUT/fonts" "$OUT/images" "$OUT/install" "$OUT/play"
 cp web/index.html web/site.css web/fm1pkg.js web/fm1ota.js web/fm1backup.js "$OUT/"
-cp web/fonts/*.woff web/fonts/OFL-*.txt "$OUT/fonts/"
+cp web/fonts/*.woff web/fonts/*.ttf web/fonts/OFL-*.txt "$OUT/fonts/"
 cp tools/emu/web/favicon.svg tools/emu/web/favicon-32.png tools/emu/web/apple-touch-icon.png "$OUT/"
 cp docs/images/*.png docs/images/*.gif "$OUT/images/"
 cp web/install/index.html "$OUT/install/"
