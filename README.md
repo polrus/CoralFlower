@@ -34,9 +34,18 @@ Sornyak.
 - **A sequencer** with eight patterns and a song made of them. Each pattern has four tracks, top to bottom: HIGH,
   MID, LOW and DRUMS. HIGH, MID and LOW each play any sound from the one list (by default LOW a bass, MID an FM
   organ, HIGH a soft lead) and record chords and notes as the main screen plays them, each with its own ARP.
-  PRESETS on a track changes that track's sound in that pattern only. REC works on the SEQUENCER's screens only:
+  PRESETS on a track changes that track's sound in that pattern only; on LOW it steps through the basses only (the
+  factory basses and your own mono sounds), since most other sounds play nothing down there. REC works on the SEQUENCER's screens only:
   pick a track and press REC; after a count-in it records what you play. GLOBAL > Record sets the count-in (off, one
   bar or two) and how the chords land (on the steps, on eighths, or where you played them).
+- **A rhythm machine** with ready-made rhythms from Pop to Breakcore, each with its own kit and swing. PLAY plays the
+  rhythm on screen; EDIT makes it a pattern.
+- **Change the beat without stopping.** While a pattern or the song plays (recording too), open the rhythm machine,
+  pick a rhythm and press PLAY: from the next bar line it plays instead of the pattern's drums, and nothing is
+  written. Turn SELECT to bring in another one at the next bar line; PLAY on it again gives the pattern its own drums
+  back. To keep it, press EDIT: the playing pattern is copied to the next free letter with that rhythm as its drums,
+  and the copy takes over at the next bar line. Only rhythms in the pattern's TIME SIG go over it; stop from HOME or
+  the SEQUENCER.
 - **HOME is an instrument of its own**, a fifth one that is never recorded: its sound and its PRESETS are its own,
   whatever plays. Pressing HOME during a take ends the take and keeps it; PLAY on HOME plays the last pattern.
 - **ENV, EDIT and SAVE** work on the sound of the place you opened them from: HOME's sound from HOME, the track's sound

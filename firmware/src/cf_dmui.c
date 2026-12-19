@@ -5,7 +5,9 @@
  * The owner's rules (roles/drum-machine-journeys.md, 2026-10-28: "Да, подходят"):
  * - one thing plays: a rhythm, a pattern or the song. PLAY stops what plays; when nothing does, PLAY starts the
  *   rhythm on screen in the drum machine, the pattern on screen in the SEQUENCER, and elsewhere what was chosen last:
- *   the rhythm, pattern or song stood on last, even only looked at;
+ *   the rhythm, pattern or song stood on last, even only looked at. 0.8 (the owner, 2026-12-19): PLAY in the drum
+ *   machine while a pattern or the song plays stops nothing, it puts the rhythm on screen over it instead of its
+ *   DRUMS (dm_over), and EDIT there makes a pattern of the two that comes in at the bar line (dm_branch);
  * - TEMPO and TIME SIG are one for all; the drum machine shows the rhythms of the TIME SIG now, and remembers for each
  *   TIME SIG the one stood on;
  * - a rhythm keeps the user's KIT and SWING (over a power-off too); SEL gives it its own back. LEVEL is the drums'
