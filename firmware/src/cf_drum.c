@@ -236,6 +236,9 @@ static uint32_t dm_mask(uint32_t r, uint32_t l, uint32_t b)
     return m;
 }
 
+static uint32_t dm_rbars(uint32_t r) { return DM_RHY[r % DM_N].bars ? DM_RHY[r % DM_N].bars : 1u; }
+static uint32_t dm_rlev(uint32_t r, uint32_t l) { return DM_RHY[r % DM_N].lev[l % SQ_NLANE]; }
+
 /* ------------------------------------------------------------ the player --- */
 /* PLAY in the drum machine (or on HOME, the rhythm last chosen): its bars round, on the sequencer's clock (96 ticks a
  * beat from the tempo; MIDI clock in: its pulses), the metronome's beat 1 at its start. Another rhythm picked while it

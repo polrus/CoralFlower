@@ -194,7 +194,11 @@ static uint32_t dm_swing(uint32_t r)
 static int dm_tweaked(uint32_t r) { return dmr.kit[dm_uid(r)] != 0xFFu || dmr.swing[dm_uid(r)] != 0xFFu; }
 static int16_t dm_v(uint32_t r) { return (int16_t)(dm_kit(r) | dm_swing(r) << 8); }
 static void dm_play(uint32_t r) { cf_post(CFE_DRUM, 1, (uint8_t)r, dm_v(r)); }
-static int dm_plays(uint32_t r) { return cf_sn.dm_on && cf_sn.dm_r == r; }
+static int dm_plays(uint32_t r)                  /* (over a pattern too, 0.8) */
+{
+    return (cf_sn.dm_on && cf_sn.dm_r == r) || (cf_sn.sq_on && cf_sn.ov_r == r);
+}
+static int dm_ov_wait(uint32_t r) { return cf_sn.sq_on && cf_sn.ov_q == r; }   /* (over it from the bar line) */
 
 /* PLAY anywhere: what plays stops (a rhythm, a pattern or the song, the beat alone) */
 static int dm_stop_all(void)
@@ -283,8 +287,8 @@ static void dm_knob_turn(int k, int d)
         int v = clampi((int)dm_swing(r) + d * 5, 0, 100);
         dmr.swing[dm_uid(r)] = (uint8_t)(v == DM_RHY[r].swing ? 0xFFu : (uint32_t)v);
     }
-    if (dm_plays(r))
-        cf_post(CFE_DRUM, 2, 0, dm_v(r));
+    if (dm_plays(r) || dm_ov_wait(r))
+        cf_post(CFE_DRUM, 2, (uint8_t)r, dm_v(r));
 }
 /* TIME SIG to rhythm r's, said (the owner's pick G1: one list of every rhythm, its TIME SIG under its name; picking one
  * of another TIME SIG switches TIME SIG, with a message). The patterns play in it too then, as after K4 on METRONOME */
@@ -323,6 +327,9 @@ static void dm_select(int d)
         dm_view = 0xFF;
         if (cf_sn.dm_on)
             dm_play((uint32_t)v);
+        else if (cf_sn.sq_on && (cf_sn.ov_r != 0xFFu || cf_sn.ov_q < 0xFEu))   /* (a rhythm over the pattern: the
+                                                  * next one over it at the bar line) */
+            cf_post(CFE_DRUM, 6, (uint8_t)v, dm_v((uint32_t)v));
     } else if (cf_sn.dm_on) {
         dm_view = (uint8_t)v;                    /* (it waits for the bar line: dm_poll takes its TIME SIG then) */
         dm_play((uint32_t)v);
@@ -343,14 +350,47 @@ static void dm_sel(void)                         /* SEL: the rhythm's own KIT an
     str_cpy(m, DM_RHY[r].name, sizeof m);
     str_cpy(m + str_len(m), ": its own KIT, SWING", sizeof m - str_len(m));
     cf_message(m);
-    if (dm_plays(r))
-        cf_post(CFE_DRUM, 2, 0, dm_v(r));
+    if (dm_plays(r) || dm_ov_wait(r))
+        cf_post(CFE_DRUM, 2, (uint8_t)r, dm_v(r));
+}
+/* PLAY in the drum machine while a pattern or the song plays (0.8, the owner, 2026-12-19: "I don't want to stop
+ * playing the track"): the rhythm on screen plays instead of the pattern's DRUMS from the next bar line, nothing
+ * written; PLAY on it again, the pattern's own drums at the bar line. SELECT then walks the rhythms over it, EDIT keeps
+ * it as a new pattern (dm_make_pattern). PLAY on HOME or the SEQUENCER stops all, as ever */
+static void dm_over(void)
+{
+    uint32_t r = dm_cur();
+    char m[48];
+    if (DM_RHY[r].beats != cs.beats) {           /* (another TIME SIG: not over this pattern) */
+        str_cpy(m, DM_RHY[r].name, sizeof m);
+        str_cpy(m + str_len(m), " is another\nTIME SIG than the pattern", sizeof m - str_len(m));
+        cf_message(m);
+        return;
+    }
+    str_cpy(m, DM_RHY[r].name, sizeof m);
+    if (dm_plays(r) && !(cf_sn.ov_q == 0xFFu)) {   /* (over it now: off) */
+        cf_post(CFE_DRUM, 7, 0, 0);
+        cf_message("The pattern's own drums\nat the next bar");
+        return;
+    }
+    if (dm_ov_wait(r)) {                         /* (asked for, not in yet: called off) */
+        cf_post(CFE_DRUM, cf_sn.ov_r == 0xFFu ? 7 : 6, cf_sn.ov_r, dm_v(cf_sn.ov_r));
+        cf_message(cf_sn.ov_r == 0xFFu ? "Called off" : "Called off: the one over it stays");
+        return;
+    }
+    cf_post(CFE_DRUM, 6, (uint8_t)r, dm_v(r));
+    str_cpy(m + str_len(m), " over the pattern\nat the next bar", sizeof m - str_len(m));
+    cf_message(m);
 }
 static void dm_page_play(void)                   /* PLAY in the drum machine */
 {
     if (sqk.on) {                                /* (taking: it is kept, and all stops) */
         sq_home_end(0);
         cf_post(CFE_SEQ, 0, 0, 0);
+        return;
+    }
+    if (cf_sn.sq_on && !cf_sn.dm_on) {           /* a pattern or the song plays: the rhythm over it, or off (0.8) */
+        dm_over();
         return;
     }
     if (dm_stop_all())
@@ -378,6 +418,44 @@ static void dm_chosen(int rhythm) { dmr.last = (uint8_t)(rhythm != 0); }
  * SWING, and its DRUMS open there to change. What plays stops (as the drums' EDIT hold does). Hold REC undoes it (rc5:
  * the owner on rc4, "потерялась функция чтобы вставить барабаны из драм-машины в паттерны", picked "[EDIT] make it a
  * pattern") */
+static void dm_fill_fit(sq_pat_t *p, uint32_t r);
+/* EDIT in the drum machine while a pattern plays (0.8, the owner's B): the pattern playing copied to the first empty
+ * letter with rhythm r as its DRUMS, which comes in at the next bar line, nothing stopping; a rhythm over the pattern
+ * goes off at the same bar line (the copy plays it now). The song playing: the copy of its pattern, alone. REC held
+ * undoes it (the copy, empty again) */
+static void dm_branch(uint32_t r, uint32_t f)
+{
+    uint32_t from = cf_sn.sq_pat % SQ_NPAT;
+    char m[48];
+    if (DM_RHY[r].beats != cs.beats) {
+        str_cpy(m, DM_RHY[r].name, sizeof m);
+        str_cpy(m + str_len(m), " is another\nTIME SIG than the pattern", sizeof m - str_len(m));
+        cf_message(m);
+        return;
+    }
+    squ.pat = (uint8_t)f;
+    squ.trk = SQ_DRUMS;
+    sqh.busy = 0;
+    sq_undo_poll();                              /* (the undo: the letter as it was, empty) */
+    sq_copy_pattern(from, f);                    /* (its tracks, its own sounds and their tweaks) */
+    dm_fill_fit(&sq_st.pat[f], r);
+    sq_touch();
+    cf_post(CFE_DRUM, 7, 0, 0);                  /* (a rhythm over it: off at the bar line where the copy comes in;
+                                                  * none: nothing) */
+    cf_post(CFE_SEQ, 3, (uint8_t)f, 0);          /* (it comes in at the next bar line) */
+    sqk.last = (uint8_t)f;                       /* (PLAY on HOME plays it now) */
+    sqk.song = 0;
+    dm_chosen(0);
+    m[0] = 'A' + (char)f;
+    m[1] = 0;
+    str_cpy(m + 1, ": ", sizeof m - 1u);
+    m[3] = (char)('A' + from);
+    m[4] = 0;
+    str_cpy(m + 4, " with ", sizeof m - 4u);
+    str_cpy(m + str_len(m), DM_RHY[r].name, sizeof m - str_len(m));
+    str_cpy(m + str_len(m), "\nat the next bar", sizeof m - str_len(m));
+    cf_message(m);
+}
 static void dm_make_pattern(void)
 {
     uint32_t r = dm_cur();
@@ -389,6 +467,10 @@ static void dm_make_pattern(void)
     f = sq_home_free();
     if (f < 0) {
         cf_message("All 8 patterns are used:\nclear one in the SEQUENCER");   /* (as REC says it) */
+        return;
+    }
+    if (cf_sn.sq_on && !cf_sn.dm_on) {           /* a pattern or the song plays: it goes on (0.8) */
+        dm_branch(r, (uint32_t)f);
         return;
     }
     if (cf_sn.dm_on)
@@ -577,10 +659,27 @@ static void dm_hold_press(void)                  /* EDIT down in the DRUMS edito
     dmh.on = 1;
     dm_hold_say();
 }
+/* a pattern's DRUMS made of rhythm r as it would lie there: as long as the longest of the other tracks (the rhythm
+ * round and round, from the top with the chords), as long as the rhythm with none or shorter ones */
+static void dm_fill_fit(sq_pat_t *p, uint32_t r)
+{
+    uint32_t rb = DM_RHY[r % DM_N].bars, n = 0, t, l, b;
+    rb = rb ? rb : 1u;
+    for (t = 0; t < SQ_DRUMS; t++)               /* (as long as the longest other track with something in it) */
+        if (sq_own(p, t) && sq_tbars(p, t) > n)
+            n = sq_tbars(p, t);
+    n = n < rb ? rb : n > SQ_BARS ? SQ_BARS : n;
+    dm_fill(p, r, 0);
+    for (l = 0; l < SQ_NLANE; l++)               /* (round and round, from the top with the chords: 1-2-1 under 3) */
+        for (b = 0; b < SQ_BARS; b++)
+            p->hit[l][b] = b < n ? dm_mask(r, l, b % rb) : 0u;
+    p->tb[SQ_DRUMS] = (uint8_t)n;
+    if (!p->bars)
+        p->bars = (uint8_t)n;
+}
 static void dm_hold_apply(void)                  /* the pattern's DRUMS as PRESETS stands */
 {
     sq_pat_t *p = &sq_st.pat[dmh.pat % SQ_NPAT];
-    uint32_t l, b, t;
     if (!dmh.k) {                                /* Keep: its own, as they were */
         memcpy(p->hit, dmh.hit, sizeof dmh.hit);
         memcpy(p->dkit, dmh.dkit, sizeof dmh.dkit);
@@ -591,19 +690,7 @@ static void dm_hold_apply(void)                  /* the pattern's DRUMS as PRESE
         p->tb[SQ_DRUMS] = dmh.tb;
         p->bars = dmh.bars;
     } else {
-        uint32_t r = dm_nth(dm_beats(), dmh.k - 1u), rb = DM_RHY[r % DM_N].bars, n = 0;
-        rb = rb ? rb : 1u;
-        for (t = 0; t < SQ_DRUMS; t++)           /* (as long as the longest other track with something in it) */
-            if (sq_own(p, t) && sq_tbars(p, t) > n)
-                n = sq_tbars(p, t);
-        n = n < rb ? rb : n > SQ_BARS ? SQ_BARS : n;
-        dm_fill(p, r, 0);
-        for (l = 0; l < SQ_NLANE; l++)           /* (round and round, from the top with the chords: 1-2-1 under 3) */
-            for (b = 0; b < SQ_BARS; b++)
-                p->hit[l][b] = b < n ? dm_mask(r, l, b % rb) : 0u;
-        p->tb[SQ_DRUMS] = (uint8_t)n;
-        if (!p->bars)
-            p->bars = (uint8_t)n;
+        dm_fill_fit(p, dm_nth(dm_beats(), dmh.k - 1u));
     }
     sq_touch();
     if (cf_sn.sq_on)                             /* (the bars each track plays: read again now) */

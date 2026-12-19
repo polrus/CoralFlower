@@ -251,7 +251,9 @@ enum {
     CFE_ROOT,         /* a root from outside (NOTES IN Roots): a its MIDI note, b its age in ms, v down */
     CFE_DRUM,         /* the drum machine (cf_drum.c): a 0 stop, 1 play rhythm b (or next at the bar line), 2 the one
                        * playing's kit and SWING, 3 REC in the SEQUENCER: pattern b, track v, after the rhythm's bar,
-                       * 4 a take under the rhythm: pattern b (its DRUMS the rhythm) takes over now. v: kit | SWING << 8 */
+                       * 4 a take under the rhythm: pattern b (its DRUMS the rhythm) takes over now, 5 REC in called off,
+                       * 6 rhythm b over the pattern playing from the next bar line, 7 .. off at the bar line (2 with b:
+                       * the one over it). v: kit | SWING << 8 */
 };
 typedef struct { uint8_t op, a, b, rsv; int16_t v; } cf_ev_in_t;   /* (CFE_KEY: a key, b its age in ms, v down) */
 #define CF_EVQ 128u                              /* a power of two */
@@ -578,7 +580,19 @@ static void cf_apply(const cf_ev_in_t *e)
         else if (e->a == 2 && dmp.on) {
             dmp.kit = (uint8_t)(e->v & 0xFF);
             dmp.swing = (uint8_t)((e->v >> 8) & 0xFF);
-        } else if (e->a == 3)
+        } else if (e->a == 2) {                  /* (the rhythm over the pattern: its KIT, SWING) */
+            if (sqo.q == (uint8_t)e->b) {
+                sqo.qkit = (uint8_t)(e->v & 0xFF);
+                sqo.qswing = (uint8_t)((e->v >> 8) & 0xFF);
+            } else if (sqo.r == (uint8_t)e->b) {
+                sqo.kit = (uint8_t)(e->v & 0xFF);
+                sqo.swing = (uint8_t)((e->v >> 8) & 0xFF);
+            }
+        } else if (e->a == 6)                    /* (a rhythm over the pattern playing, at the bar line) */
+            sqo_queue(e->b, (uint32_t)e->v & 0xFFu, ((uint32_t)e->v >> 8) & 0xFFu);
+        else if (e->a == 7)                      /* (.. off: the pattern's own drums, at the bar line) */
+            sqo_off();
+        else if (e->a == 3)
             dmp_rec_in(e->b, (uint32_t)e->v);
         else if (e->a == 4)
             dmp_take_over(e->b);
@@ -683,6 +697,8 @@ typedef struct {
     uint8_t dm_on, dm_r, dm_next, dm_bar, dm_rin;   /* the drum machine: a rhythm plays, which, the next, its bar;
                                   * REC in the SEQUENCER waits for its bar line (pattern + 1) */
     uint32_t dm_t, dm_left;      /* .. ticks into its bar; ticks till REC in's pattern takes over */
+    uint8_t ov_r, ov_q;          /* the rhythm over the pattern playing (0xFF none), the one asked for at the bar line
+                                  * (0xFF off, 0xFE nothing) */
 } cf_sn_t;
 static cf_sn_t cf_sn;
 
@@ -748,6 +764,12 @@ static void cf_snapshot(void)
     cf_sn.dm_bar = dmp.bar;
     cf_sn.dm_t = dmp.t;
     cf_sn.dm_rin = dmp.on ? dmp.rin : 0u;
+    cf_sn.ov_r = sqp.on ? sqo.r : SQO_NONE;
+    cf_sn.ov_q = sqp.on ? sqo.q : SQO_KEEP;
+    if (!dmp.on && sqp.on && sqo.r != SQO_NONE) {   /* (the drum machine's page: where the rhythm over it is) */
+        cf_sn.dm_bar = (uint8_t)(sqo.nbar % dm_rbars(sqo.r));
+        cf_sn.dm_t = sqp.t;
+    }
     cf_sn.dm_left = dmp.rin ? (dmp.rbars - 1u) * sqp_bar_ticks() + (sqp_bar_ticks() - dmp.t) : 0u;
     fm1_irq_on();
 }

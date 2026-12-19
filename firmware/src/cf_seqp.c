@@ -66,6 +66,22 @@ static struct {
                                   * written on: that step (+ 1), its bar and pattern, not struck again there */
 } sqp = {.next = 0xFF, .rec = 0xFF};
 
+/* a rhythm of the drum machine over the pattern playing (0.8, the owner, 2026-12-19: change the beat while recording
+ * and playing, without a stop): PLAY in the drum machine while a pattern or the song plays. It plays instead of the
+ * pattern's DRUMS (muted or not), on the pattern's clock, from its first bar at the next bar line; another one or off
+ * comes in at a bar line too. Nothing is written: EDIT in the drum machine keeps it as a new pattern (cf_dmui.c). It
+ * goes with the stop */
+#define SQO_NONE 0xFFu                           /* r: none; q: off at the next bar line */
+#define SQO_KEEP 0xFEu                           /* q: nothing changes */
+static struct {
+    uint8_t r, kit, swing;                       /* the rhythm over the pattern (SQO_NONE), its kit and SWING */
+    uint8_t q, qkit, qswing;                     /* .. at the next bar line: another (SQO_NONE off, SQO_KEEP none) */
+    uint32_t nbar;                               /* .. bars since it came in */
+} sqo = {.r = SQO_NONE, .q = SQO_KEEP};
+static uint32_t dm_mask(uint32_t r, uint32_t l, uint32_t b);   /* (cf_drum.c, after this) */
+static uint32_t dm_rbars(uint32_t r);
+static uint32_t dm_rlev(uint32_t r, uint32_t l);
+
 /* the take's queue, ISR -> UI: a chord began (kind 1, its notes, rkey the root key that made it: 0xFF several roots
  * at once), it ended (2, dur: the ticks it sounded), a drum struck (3, lane in n, h the step it falls on: the nearest
  * as SWING plays them, the bar's step count: the next bar's first) */
@@ -200,6 +216,60 @@ static uint32_t sqp_drum_tick(const sq_pat_t *p, uint32_t i)
         t += p->swing * (bt / sd) / 200u;
     return t;
 }
+
+static uint32_t sqp_dtick(const sq_pat_t *p, uint32_t i)   /* .. the rhythm over it: its SWING */
+{
+    uint32_t bt = sqp_bar_ticks(), sd = sq_dsteps(), t = i * bt / sd;
+    if (sqo.r == SQO_NONE)
+        return sqp_drum_tick(p, i);
+    if (i & 1u)
+        t += sqo.swing * (bt / sd) / 200u;
+    return t;
+}
+static void sqp_ov_fire(uint32_t h)              /* the rhythm over the pattern at its step h */
+{
+    uint32_t l, b = sqo.nbar % dm_rbars(sqo.r), any = 0;
+    for (l = 0; l < SQ_NLANE; l++)
+        if ((dm_mask(sqo.r, l, b) >> h) & 1u) {
+            sqp_lane_kit(l, sqo.kit, dm_rlev(sqo.r, l));
+            trk_note_on(&trk[CF_PART_DRUM], SQ_LANE_NOTE[l], 100);
+            cfp_midi(0x90u, cfp_ch(CF_PART_DRUM), SQ_LANE_NOTE[l], 100);
+            sqp.doff |= (uint16_t)(1u << l);
+            sqp.lane_t[l] = cf_now_ms;
+            any = 1;
+        }
+    if (any) {
+        sqp.lit[SQ_DRUMS] = (uint8_t)(h * (SQ_U / sq_dsteps()));
+        sqp.lit_t[SQ_DRUMS] = cf_now_ms;
+    }
+}
+static void sqo_bar(void)                        /* a bar line: what was asked for comes in */
+{
+    if (sqo.q == SQO_KEEP) {
+        sqo.nbar++;
+        return;
+    }
+    sqo.r = sqo.q;
+    sqo.kit = sqo.qkit;
+    sqo.swing = sqo.qswing;
+    sqo.q = SQO_KEEP;
+    sqo.nbar = 0;
+}
+static void sqo_queue(uint32_t r, uint32_t kit, uint32_t swing)   /* r over the pattern from the next bar line */
+{
+    if (!sqp.on)
+        return;
+    if (r == sqo.r) {                            /* (back to the one playing: it plays on) */
+        sqo.q = SQO_KEEP;
+        sqo.kit = (uint8_t)kit;
+        sqo.swing = (uint8_t)swing;
+        return;
+    }
+    sqo.q = (uint8_t)r;
+    sqo.qkit = (uint8_t)kit;
+    sqo.qswing = (uint8_t)swing;
+}
+static void sqo_off(void) { sqo.q = sqo.r == SQO_NONE ? SQO_KEEP : SQO_NONE; }   /* the pattern's own drums back */
 
 /* the track HOME's flower shows: MID, or HIGH, or LOW, the first with steps */
 static uint32_t sqp_flower_trk(const sq_pat_t *p)
@@ -336,8 +406,10 @@ static void sqp_now(void)
                 sqp_fire(p, tk, sqp.nu);
         sqp.nu++;
     }
-    while (sqp.nh < sq_dsteps() && sqp.t >= sqp_drum_tick(p, sqp.nh)) {   /* (the drums, swung) */
-        if (!((p->mute >> SQ_DRUMS) & 1u))
+    while (sqp.nh < sq_dsteps() && sqp.t >= sqp_dtick(p, sqp.nh)) {   /* (the drums, swung) */
+        if (sqo.r != SQO_NONE)
+            sqp_ov_fire(sqp.nh);                 /* (a rhythm over the pattern: it, not the pattern's DRUMS) */
+        else if (!((p->mute >> SQ_DRUMS) & 1u))
             sqp_fire(p, SQ_DRUMS, sqp.nh);
         sqp.nh++;
     }
@@ -363,6 +435,7 @@ static void sqp_next_bar(void)
                                                   * chord ends at this bar's end) */
         sqp_rec_stop();
     len = sq_len(p);
+    sqo_bar();                                   /* (a rhythm over the pattern, or off: at the bar line) */
     sqp.t = 0;                                   /* (what sounds lasts on over the bar line: its own count) */
     sqp.nu = sqp.nh = 0;
     if (sqp.next == 0xFFu && (!sqp.song || !sq_st.song.n || sqp.nbar + 1u < len)) {   /* it goes on: alone, round and
@@ -555,6 +628,8 @@ static void sqp_stop(void)
     }
     sqp_drum_offs();
     sqp.on = 0;
+    sqo.r = SQO_NONE;                            /* (a rhythm over it goes with it) */
+    sqo.q = SQO_KEEP;
     sqp.click = 0;
     sqp.cin = 0;
     sqp.next = 0xFF;

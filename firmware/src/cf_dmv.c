@@ -123,7 +123,7 @@ static void draw_drum(void)
     uint32_t r = dm_cur(), n = DM_N, p = r;      /* (one list: its place among all the rhythms) */
     const dm_rhythm_t *y = &DM_RHY[r % DM_N];
     uint32_t beats = y->beats;                   /* (its own TIME SIG) */
-    int wait = cf_sn.dm_on && cf_sn.dm_next == r && cf_sn.dm_r != r, lit = cu.now - cv_turn_ms < 220u && cv_turn_ms;
+    int wait = (cf_sn.dm_on && cf_sn.dm_next == r && cf_sn.dm_r != r) || dm_ov_wait(r), lit = cu.now - cv_turn_ms < 220u && cv_turn_ms;
     char t[40], a[8];
     flora_render(&flo, &fl_cv);
     draw_plant(Y_VIEW);
@@ -159,7 +159,10 @@ static void draw_drum(void)
     str_cpy(t + str_len(t), " BPM", sizeof t - str_len(t));
     fb_text_halo(&CF_FONT_UI, cv_head_x, HEAD_LINE, t, C_ACC(1), FL_BG, 1);
     draw_view(view_drum);
-    draw_chip_text_c(Y_VIEW + H_VIEW - 14, "[EDIT] make it a pattern", FL_INK3);   /* (rc5: the page's main use, on
+    draw_chip_text_c(Y_VIEW + H_VIEW - 14,       /* (a pattern playing: PLAY puts the rhythm over it, 0.8) */
+                     !cf_sn.sq_on || cf_sn.dm_on ? "[EDIT] make it a pattern" :
+                     dm_plays(r)                 ? "[PLAY] off  [EDIT] new pattern" :
+                                                   "[PLAY] over the pattern", FL_INK3);   /* (rc5: the page's main use, on
                                                   * it; the owner on rc4: "потерялась функция чтобы вставить барабаны из
                                                   * драм-машины в паттерны") */
     if (squ.help || squ.help_hold)
