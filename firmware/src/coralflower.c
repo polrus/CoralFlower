@@ -31,7 +31,13 @@
 #define FELUCCA_SLICE 0
 #define FELUCCA_SLICER 0
 #define FELUCCA_FM4 0
-#define FELUCCA_SAMPLE 0
+#ifndef FELUCCA_SAMPLE
+#define FELUCCA_SAMPLE 1           /* the sampler (eng_sample.c): the built-in PERC kit (46 KB of flash) and a user slot;
+                                    * FELUCCA_SAMPLE=0 ./build.sh leaves it out */
+#endif
+#define SMP_USER_SLOTS 1           /* eng_sample.c: ONE user sample slot, USR1 at 0xA0000..0xB3FFF (free here: no CZ-1,
+                                    * no QUAD). Felucca's slots 2 and 3 (0xB4000..0xDBFFF) are CoralFlower's loop,
+                                    * patterns and sound edits (storage.c): a sample written there would erase them */
 #define FELUCCA_GRAIN 0
 #define FELUCCA_DRUM 1             /* the sequencer's DRUMS (part 4: eng_drum.c keeps its own state) */
 #define NPART 5u                   /* core.h (0.8): HOME's sound (0), the sequencer's LOW, MID, HIGH (1..3), DRUMS (4) */

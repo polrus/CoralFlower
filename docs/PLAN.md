@@ -17,6 +17,7 @@ are summarised at the end.
 | Presets | Only redistributable sounds in the repo: the FM-1 family's GPL voices, MIT and CC0 banks after listening, AZur Studio (CC0) and OpenSynth1's bank (MIT) for S1, plus our own. Third-party Synth1 and DX7 banks are converted **locally** by the owner and never committed. | Most famous banks have no licence or forbid redistribution. |
 | Glide | Chord glide pairs voices of the old and new chord by pitch order (lowest to lowest…), with a small table when sizes differ. | None of Vital, Surge, Dexed or Ableton matches voices by pitch; this is an improvement, not a copy. |
 | Identity | Package identity `FM-1_930`, INFO text `CoralFlower x.y`, own USB strings; a free pid.codes PID before the first release. | `FM-1_920` and others are taken; installers decide by the INFO text. |
+| Sampler | The SAMPLE engine is built in (2026-12-19) with Felucca's generated PERC kit (46 KB) and **one** user sample slot, USR1 at 0xA0000..0xB3FFF; Felucca's USR2 and USR3 are left out. No SLICE drum loop. | Felucca's slots 2 and 3 lie on CoralFlower's loop, patterns and sound edits (`storage.c`), so a sample written there would erase them. The SLICE loop (22 KB) was what made the sampler overflow the flash (by 3,352 B): without it the firmware takes 96.7% of the flash. |
 | Build | Device firmware on GitHub Actions (ubuntu, JieLi toolchain native). Host tests, the browser emulator and the generators on the Mac. | No Docker on this Mac; the JieLi toolchain is Linux x86-64 only. |
 
 ## Milestones (big to small)

@@ -117,6 +117,12 @@ your own risk.
 - **The firmware package.** `./build.sh --release X.Y` needs the toolchain from JieLi, the maker of the FM-1's chip.
   The toolchain runs on Linux x86-64 only, and `tools/get_toolchain.sh` fetches it. On GitHub, the release workflow
   (`.github/workflows/release.yml`) builds the package for you.
+- **The sampler and its flash.** The firmware carries the SAMPLE engine (`eng_sample.c`) with its built-in PERC kit,
+  eleven generated drums in 46 KB, and one user sample slot (USR1, 80 KB at flash 0xA0000) that the web editor fills.
+  With it the firmware takes 554,728 B of the 573,440 B of flash (96.7%) and 97.4% of the RAM; the build prints both.
+  `FELUCCA_SAMPLE=0 ./build.sh` leaves the sampler out (506,664 B, 88.4%); `FELUCCA_SMP_BUILTIN=0` keeps the sampler
+  but not the kit (507,976 B, 88.6%, for a smaller kit later: per drum 0.9 to 5.5 KB). `FELUCCA_SLICE=1` would add
+  the SLICE engine's 22 KB drum loop to the samples, and that no longer fits beside the kit; this firmware has no SLICE.
 
 ## Credits and licence
 
