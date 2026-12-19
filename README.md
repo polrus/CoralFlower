@@ -14,9 +14,9 @@ buttons, because every instrument is played differently.
 <p align="center"><img src="docs/images/grow.gif" width="480" alt="A small yellow moose on a night hill shines a torch into the sky while butterflies gather round it in a loose cloud, more for each track recorded"></p>
 <p align="center"><img src="docs/images/sornyak.gif" width="480" alt="The Sornyak growing from a sprout, a tier for each of three tracks, shining with the fourth; butterflies wander round its top while someone plays live"></p>
 
-Sornyak has no published release or installer site yet. Until it does, build it yourself (below); the browser
-version and the installer of [CoralFlower's site](https://ficusficusov.github.io/CoralFlower/) run CoralFlower, not
-Sornyak.
+Install it from your browser at **<https://polrus.github.io/CoralFlower/>** (see [Install](#install) below). The
+browser version and the installer of [CoralFlower's site](https://ficusficusov.github.io/CoralFlower/) run CoralFlower,
+not Sornyak.
 
 ## What it does
 
@@ -97,11 +97,11 @@ screen. The page follows the notes and the clock the FM-1 sends (GLOBAL > Channe
 
 ## Install
 
-Sornyak's installer is this repository's site (`web/`, published by `.github/workflows/pages.yml` once GitHub Pages
-is turned on for the repository). It installs Sornyak over CoralFlower too, and keeps CoralFlower's backups working.
+Sornyak's installer is <https://polrus.github.io/CoralFlower/>, this repository's site (`web/`, published by
+`.github/workflows/pages.yml`). It installs Sornyak over CoralFlower too, and keeps CoralFlower's backups working.
 CoralFlower's own installer does not know Sornyak and refuses to update it.
 
-1. Open Sornyak's installer page in **Chrome or Edge** on a computer. Only these browsers can talk
+1. Open [Sornyak's installer page](https://polrus.github.io/CoralFlower/) in **Chrome or Edge** on a computer. Only these browsers can talk
    to the FM-1 over USB.
 2. Connect the FM-1 straight to the computer. Don't use a USB hub, and use a cable that carries data, not a
    charge-only one.
@@ -149,7 +149,8 @@ is not affiliated with M-VAVE, Cuvave or Telepathic Instruments.
 
 ## Feedback and support
 
-For Sornyak (the view, the live Layer, the rename), open an issue in this repository. For everything else, the
+For Sornyak, open an issue in this repository, or write to porus.void@gmail.com or
+[@porus_void](https://t.me/porus_void) on Telegram. For everything else, the
 instrument is CoralFlower's: its author takes feedback through
 [CoralFlower's issues](https://github.com/FicusFicusov/CoralFlower/issues), and the **Support** button on the site
 sends donations to CoralFlower's author.

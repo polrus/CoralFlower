@@ -63,5 +63,5 @@ by any of them.
 
 ## Contributions and contact
 
-Contributions are welcome under GPL-3.0-only. Contact: iambemoli@gmail.com, Telegram channel
-<https://t.me/ficusficusov>.
+Contributions are welcome under GPL-3.0-only. Contact for Sornyak: porus.void@gmail.com, Telegram
+[@porus_void](https://t.me/porus_void).
