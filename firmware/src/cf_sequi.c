@@ -1598,7 +1598,7 @@ static void sq_snd_turn(uint32_t pat, uint32_t part, int d)
         at = cf_snd_index(part, e, pos);
     else
         at = sq_def_idx(part) % n;
-    at = (uint32_t)(((int32_t)at + d) % (int32_t)n + (int32_t)n) % n;
+    at = cf_snd_walk(part, at, d);                /* (LOW: the basses only) */
     cfk_drop(pat + 1u, part);                    /* (another sound: its tweak goes) */
     cf_snd_at(part, at, &e, &pos);
     cf_snd_meta(e, pos, &mt);

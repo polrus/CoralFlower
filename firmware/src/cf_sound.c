@@ -135,6 +135,34 @@ static void cf_snd_at(uint32_t part, uint32_t idx, uint32_t *e, uint32_t *pos)
     *e = cf_lst.at[idx % n].e;
     *pos = cf_lst.at[idx % n].pos;
 }
+/* does the sound at idx of the row fit the part? LOW only the basses (the owner, 2026-12-19: most sounds play nothing
+ * down there): the factory basses and the user's MONO / LEGATO sounds (cf_ent_part 1); the rest any sound. Only the
+ * steps through the row skip; the row and its indices stay one (cs.snd, the patterns' refs), and a LOW that holds
+ * another sound keeps it until it is turned */
+static int cf_snd_fits(uint32_t part, uint32_t idx)
+{
+    uint32_t e, pos;
+    if (part != CF_PART_LOW)
+        return 1;
+    cf_snd_at(part, idx, &e, &pos);
+    return cf_ent_part(e, pos) == 1;
+}
+/* at, d places on in the row, counting only what fits the part */
+static uint32_t cf_snd_walk(uint32_t part, uint32_t at, int32_t d)
+{
+    uint32_t n = cf_snd_count(part), k, t;
+    int32_t s = d < 0 ? -1 : 1;
+    if (!n)
+        return 0;
+    at %= n;
+    for (k = (uint32_t)(d < 0 ? -d : d); k; k--)
+        for (t = 0; t < n; t++) {
+            at = (uint32_t)(((int32_t)at + s + (int32_t)n) % (int32_t)n);
+            if (cf_snd_fits(part, at))
+                break;
+        }
+    return at;
+}
 /* an older record's place idx in its list (lst 0: the chord sounds', 1: the basses'), as (engine, position): the
  * lists before 0.8, walked once at the update */
 static void cf_snd_old_at(uint32_t lst, uint32_t idx, uint32_t *e, uint32_t *pos)
@@ -586,13 +614,9 @@ static void cf_snd_load_index(uint32_t part, uint32_t idx)
 }
 static void cf_snd_step(uint32_t part, int32_t d)
 {
-    int32_t n = (int32_t)cf_snd_count(part), i = (int32_t)cf_snd_pos(part) + d;
-    if (n <= 0)
+    if (!cf_snd_count(part))
         return;
-    i %= n;
-    if (i < 0)
-        i += n;
-    cf_snd_load_index(part, (uint32_t)i);
+    cf_snd_load_index(part, cf_snd_walk(part, cf_snd_pos(part), d));
 }
 /* a sound by its name in an engine's factory list (the defaults), 0 when not there */
 static int cf_snd_find(uint32_t part, uint32_t e, const char *name)
