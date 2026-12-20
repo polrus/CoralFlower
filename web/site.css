@@ -5,9 +5,10 @@
  *   4 base  5 layout  6 components  7 pages */
 
 /* ---------------------------------------------------------------------------------------------- fonts --- */
-@font-face { font-family: "Departure Mono"; src: url("fonts/DepartureMono.woff") format("woff"); font-display: swap; }
-@font-face { font-family: "Inter Tight"; src: url("fonts/InterTight-400.woff") format("woff"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Inter Tight"; src: url("fonts/InterTight-600.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("fonts/Unbounded-500.woff") format("woff"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("fonts/Unbounded-700.woff") format("woff"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito-400.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito-700.woff") format("woff"); font-weight: 600 700; font-display: swap; }
 
 /* ------------------------------------------------------------------------------------------- 1 primitives --- */
 :root {
@@ -136,9 +137,9 @@
 
 /* --------------------------------------------------------------------------- 3 type, space, shape, motion --- */
 :root {
-  --font-display: "Departure Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-text: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Departure Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-text: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   /* a fluid scale from a 375px to a 1440px window: 13-14, 15-16, 17-18, 19-22, 22-33, 33-55, 44-72 px */
   --fs-xs: clamp(0.8125rem, 0.79rem + 0.094vw, 0.875rem);
   --fs-sm: clamp(0.9375rem, 0.9155rem + 0.094vw, 1rem);
@@ -566,9 +567,6 @@ kbd.m { color: var(--color-text-muted); background: transparent; box-shadow: ins
 /* The first page as the Sornyak's night: the FM-1 screen's blues, the pale weed, the moose's gold; the title in
  * Pixelify Sans, a colour a letter (the firmware's title: amber, orange, coral, orchid, sky, jade, lime).  A row of pixel roses
  * between the sections (.roses). */
-@font-face { font-family: "Departure Mono"; src: url("fonts/DepartureMono-cyr.woff") format("woff"); unicode-range: U+0400-045F, U+2116; font-display: swap; }
-@font-face { font-family: "Inter Tight"; src: url("fonts/InterTight-400-cyr.woff") format("woff"); font-weight: 400; unicode-range: U+0400-045F, U+2116; font-display: swap; }
-@font-face { font-family: "Inter Tight"; src: url("fonts/InterTight-600-cyr.woff") format("woff"); font-weight: 600; unicode-range: U+0400-045F, U+2116; font-display: swap; }
 @font-face { font-family: "Pixelify Sans"; src: url("fonts/PixelifySans.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
 body.sy {
   --sy-night: #08112E;
@@ -717,5 +715,3 @@ body.sy { --sy-box: inset 0 0 0 2px var(--sy-line), 6px 6px 0 0 rgb(0 0 0 / 0.4)
 .sy .card--feature:nth-child(3) .card__title { color: var(--sy-sky); }
 .sy .card--feature:nth-child(4) .card__title { color: var(--sy-jade); }
 @media (max-width: 39.99rem) { .sy .card--feature .card__media { margin: 0; } }
-/* (Pixelify Sans draws a few Cyrillic letters oddly: on the Russian page the box titles are in Departure Mono) */
-:root[lang="ru"] .sy .card__title, :root[lang="ru"] .sy .sy-steps b { font-family: "Departure Mono", var(--font-display); font-weight: 400; font-size: 1.2rem; }

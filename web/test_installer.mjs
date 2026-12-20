@@ -7,7 +7,7 @@
 // - the classification (fm1ota.js classifyFirmware): ChoralRoot's table unchanged, Sornyak over Sornyak allowed;
 //   tools/fm1_install.py classify_firmware gives the same answers (when python3 is there); fm1backup.js backupFamily
 // - the page's shape: one module script that imports fm1pkg.js, fm1ota.js and fm1backup.js from its own folder (every
-//   name it imports is exported there), nothing from elsewhere; the look from site.css alone (no <style>, no colour in
+//   name it imports is exported there), nothing from elsewhere; the look from its stylesheet alone (no <style>, no colour in
 //   the markup), shared with the emulator page tools/emu/web/index.html, which has the same header, Support button,
 //   card, dialog and script; web/install/index.html forwards to /#install; no ChoralRoot-only parts
 // - the texts: every key the script names, and every error code fm1ota.js throws, has an English text
@@ -34,7 +34,7 @@ const HERE = new URL(".", import.meta.url).pathname;
 const ROOT = join(HERE, "..");
 const count = (s, sub) => s.split(sub).length - 1;
 const html = readFileSync(join(HERE, "index.html"), "utf8");
-const css = readFileSync(join(HERE, "site.css"), "utf8");
+const css = readFileSync(join(HERE, "sornyak.css"), "utf8");   // (the first page's look; site.css is the emulator page's)
 const fwd = readFileSync(join(HERE, "install/index.html"), "utf8");
 const emu = readFileSync(join(ROOT, "tools/emu/web/index.html"), "utf8");
 const ota = readFileSync(join(HERE, "fm1ota.js"), "utf8");
@@ -94,8 +94,8 @@ const MOD_OPEN = '<script type="module">';
 const modSrc = html.slice(html.indexOf(MOD_OPEN) + MOD_OPEN.length, html.indexOf("</script>", html.indexOf(MOD_OPEN)));
 const links = html.match(/<link\s[^>]*>/gi) || [];   // the site's own files only: the icons, the font, site.css
 ok(count(html, MOD_OPEN) === 1 && count(html, "<script") === 3 && !/<script[^>]*\ssrc=/.test(html) &&
-   links.every((l) => /href="(?:[a-z0-9-]+\/)?[a-zA-Z0-9.-]+"/.test(l) && !/:\/\//.test(l)) && html.includes('<link rel="stylesheet" href="site.css">'),
-  "page: the module script, the page script and the .js flag; links only to this site (site.css, the icons, the font)");
+   links.every((l) => /href="(?:[a-z0-9-]+\/)?[a-zA-Z0-9.-]+"/.test(l) && !/:\/\//.test(l)) && html.includes('<link rel="stylesheet" href="sornyak.css">'),
+  "page: the module script, the page script and the .js flag; links only to this site (sornyak.css, the icons, the font)");
 const imports = [...modSrc.matchAll(/^import \{([^}]*)\} from "([^"]+)";$/gm)].map((m) => ({ names: m[1].split(",").map((s) => s.trim()).filter(Boolean), from: m[2] }));
 ok(imports.map((i) => i.from).join() === "./fm1pkg.js,./fm1ota.js,./fm1backup.js" && count(modSrc, "import ") === 3,
   "page: imports ./fm1pkg.js, ./fm1ota.js, ./fm1backup.js (the same folder, relative)");
@@ -105,19 +105,19 @@ const missingExports = imports.flatMap(({ names, from }) => {
 });
 ok(!missingExports.length, `page: every imported name is exported by its module${missingExports.length ? " (missing " + missingExports + ")" : ""}`);
 ok(/<title>Sornyak[^<]*FM-1<\/title>/.test(html) && /<html lang="en">/.test(html) && count(html, "<h1") === 1, "page: title, lang, one h1");
-for (const [f, at] of [["fonts/DepartureMono.woff", "Departure Mono"], ["fonts/InterTight-400.woff", "Inter Tight"], ["fonts/InterTight-600.woff", "Inter Tight"]])
-  ok(existsSync(join(HERE, f)) && css.includes(`url("${f}")`) && css.includes(`font-family: "${at}"`), `site.css: the font ${f}, from this site`);
-const NAME = '<span class="sy-title sy-title--sm"><i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></span>';
-ok(html.includes('class="brand"') && html.includes(NAME) && emu.includes(NAME) &&
-   ["#what", "#install-how", "#faq", "#friends", "play/"].every((h) => html.includes(`<a href="${h}"`)) &&
+for (const [f, at] of [["fonts/Unbounded-500.woff", "Unbounded"], ["fonts/Unbounded-700.woff", "Unbounded"], ["fonts/Nunito-400.woff", "Nunito"], ["fonts/Nunito-700.woff", "Nunito"], ["fonts/PixelifySans.ttf", "Pixelify Sans"]])
+  ok(existsSync(join(HERE, f)) && css.includes(`url("${f}")`) && css.includes(`font-family: "${at}"`), `sornyak.css: the font ${f}, from this site`);
+const LETTERS = '<i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></span>';
+ok(html.includes('class="top__logo"') && html.includes('<span class="px px--sm">' + LETTERS) && emu.includes('<span class="sy-title sy-title--sm">' + LETTERS) &&
+   ["#what", "#how-it-plays", "#install-how", "#faq", "play/"].every((h) => html.includes(`<a href="${h}"`)) &&
    ["../#what", "../#install-how", "../#faq", "../#friends"].every((h) => emu.includes(`<a href="${h}">`)) && emu.includes('<a href="./" aria-current="page">Play</a>'),
-   "page: the Sornyak name and the same five links on both pages (four sections, Play)");
+   "page: the Sornyak name on both pages, the sections and Play in the dock, and on the emulator page");
 for (const [name, h] of [["web/index.html", html], ["tools/emu/web/index.html", emu]]) {
   const markup = h.replace(/<script[\s\S]*?<\/script>/g, "");
-  const raw = (markup.match(/(?<!&)#[0-9a-fA-F]{3,8}\b/g) || []).filter((c) => !/^#08112E$/i.test(c));   // (theme-color: the bg token's value)
+  const raw = (markup.match(/(?<!&)#[0-9a-fA-F]{3,8}\b/g) || []).filter((c) => !/^#(08112E|0B1233)$/i.test(c));   // (theme-color: the bg token's value)
   const styles = [...markup.matchAll(/style="([^"]*)"/g)].map((m) => m[1]).filter((v) => !/^--[a-z-]+: var\(--[a-z0-9-]+\)$/.test(v));
-  ok(!/<style/.test(h) && !raw.length && !styles.length && h.includes(name === "web/index.html" ? '<link rel="stylesheet" href="site.css">' : '<link rel="stylesheet" href="../site.css">'),
-    `${name}: its look from site.css only (no <style>, no raw colour, style= only sets a token)${raw.length ? " " + raw : ""}${styles.length ? " " + styles : ""}`);
+  ok(!/<style/.test(h) && !raw.length && !styles.length && h.includes(name === "web/index.html" ? '<link rel="stylesheet" href="sornyak.css">' : '<link rel="stylesheet" href="../site.css">'),
+    `${name}: its look from its stylesheet only (no <style>, no raw colour, style= only sets a token)${raw.length ? " " + raw : ""}${styles.length ? " " + styles : ""}`);
 }
 for (const [name, h] of [["web/index.html", html], ["tools/emu/web/index.html", emu]])
   ok(/<dialog id="hi"/.test(h) && /data-hi/.test(h) && h.includes("https://t.me/porus_void") && h.includes("mailto:porus.void@gmail.com") &&

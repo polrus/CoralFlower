@@ -55,7 +55,8 @@ headless for tests.
 - The moose is a nod to the Russian cartoon *Smeshariki*. The chord idea is inspired by the Telepathic Instruments
   Orchid.
 - Fonts: [Departure Mono](https://departuremono.com) by Helena Zhang and
-  [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) by Stefie Justprince.
+  [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) by Stefie Justprince on the FM-1;
+  [Unbounded](https://github.com/googlefonts/unbounded) and [Nunito](https://github.com/googlefonts/nunito) on the site.
 
 Sornyak is free software under the GPL-3.0, with no warranty (`LICENSE`, `LICENSING.md`). Installing firmware is at
 your own risk. M-VAVE and FM-1 are trademarks of their owners; Orchid is a product of Telepathic Instruments. Sornyak
