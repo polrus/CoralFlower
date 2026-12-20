@@ -564,8 +564,11 @@ kbd.m { color: var(--color-text-muted); background: transparent; box-shadow: ins
 
 /* ----------------------------------------------------------------------------------------- 8 Sornyak (1.0) --- */
 /* The first page as the Sornyak's night: the FM-1 screen's blues, the pale weed, the moose's gold; the title in
- * Pixelify Sans, a colour a letter (the firmware's title: amber, orange, coral, orchid, sky, jade, lime). A Sornyak grows
- * up the left of the page as it is read (.grow, the page's script). */
+ * Pixelify Sans, a colour a letter (the firmware's title: amber, orange, coral, orchid, sky, jade, lime). The Sornyak's stem
+ * grows down the left of the page as it is read (.vine, the page's script). */
+@font-face { font-family: "Departure Mono"; src: url("fonts/DepartureMono-cyr.woff") format("woff"); unicode-range: U+0400-045F, U+2116; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("fonts/InterTight-400-cyr.woff") format("woff"); font-weight: 400; unicode-range: U+0400-045F, U+2116; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("fonts/InterTight-600-cyr.woff") format("woff"); font-weight: 600; unicode-range: U+0400-045F, U+2116; font-display: swap; }
 @font-face { font-family: "Pixelify Sans"; src: url("fonts/PixelifySans.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
 body.sy {
   --sy-night: #08112E;
@@ -644,7 +647,7 @@ h1.sy-title i:nth-child(6) { animation-delay: 0.30s; } h1.sy-title i:nth-child(7
 .sy-facts li:nth-child(2)::before { background: var(--sy-gold); }
 .sy-facts li:nth-child(3)::before { background: var(--sy-coral); }
 
-/* sections: an eyebrow that names the tier the page has grown to; bands a shade lighter */
+/* sections: an eyebrow that names the sprout the vine has reached; bands a shade lighter */
 .sy-eyebrow { color: var(--sy-glow); }
 .sy-eyebrow::before { content: ""; width: 22px; height: 6px; border-radius: 3px; background: var(--sy-weed); }
 .sy-band { background: linear-gradient(180deg, transparent, var(--sy-band-c) 18%, var(--sy-band-c) 82%, transparent); }
@@ -671,30 +674,33 @@ h1.sy-title i:nth-child(6) { animation-delay: 0.30s; } h1.sy-title i:nth-child(7
 .sy dialog.donate { box-shadow: 0 0 0 2px var(--sy-jade), var(--shadow-m); }
 .sy dialog.donate h2 { color: var(--sy-jade); }
 
-/* the Sornyak growing up the page's left (wide windows, beside the text), or faint behind the text (narrow ones) */
-.grow { position: fixed; left: -40px; top: calc(var(--header-h) + 8px); bottom: 0; z-index: 0; width: 160px; pointer-events: none; opacity: 0.3; }
-@media (min-width: 72rem) { .grow { z-index: 2; opacity: 1; left: max(0px, calc((100vw - 75rem) / 2 - 40px)); } }
-.grow svg { width: 100%; height: 100%; overflow: visible; image-rendering: pixelated; }
-.grow__tier { opacity: 0; transform-box: fill-box; transform-origin: center top; transform: scale(0.2, 0); transition: opacity 0.4s var(--ease-out), transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.grow__tier.is-on { opacity: 1; transform: none; }
-.grow__crown { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.2); transition: opacity 0.5s var(--ease-out), transform 0.7s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.grow__crown.is-on { opacity: 1; transform: none; }
-.grow__g0 { stop-color: #FFFFFF; stop-opacity: 0.9; }
-.grow__g1 { stop-color: var(--sy-glow); stop-opacity: 0.5; }
-.grow__g2 { stop-color: #5CC8FF; stop-opacity: 0; }
-.grow__glow, .grow__rays, .grow__sparks { opacity: 0; transition: opacity 1s var(--ease-out); }
-.grow__rays { fill: rgb(47 168 232 / 0.13); transform-box: view-box; transform-origin: 20px 20px; }
-.is-shining .grow__glow { opacity: 1; animation: sy-breathe 3.2s ease-in-out infinite alternate; }
-.is-shining .grow__rays { opacity: 1; animation: sy-turn 30s linear infinite; }
-.is-shining .grow__sparks { opacity: 1; animation: sy-twinkle 1.4s steps(3) infinite alternate; }
-@keyframes sy-breathe { from { opacity: 0.65; } to { opacity: 1; } }
-@keyframes sy-turn { to { transform: rotate(360deg); } }
-@keyframes sy-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+/* the vine (the Sornyak's stem, in the FM-1's pixels, 4 px each) down the left of the page, as far as it is read */
+.sy main { position: relative; }
+.vine { position: absolute; left: 6px; z-index: 2; width: 12px; pointer-events: none; }
+@media (min-width: 72rem) { .vine { left: calc(max(0px, (100% - 75rem - 160px) / 2) + var(--space-gutter) + 66px); } }
+.vine__stem { width: 12px; height: 0; background: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 3 5%22 shape-rendering=%22crispEdges%22><rect x=%220%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%221%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23E8EFE6%22/><rect x=%222%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%220%22 y=%221%22 width=%222%22 height=%221%22 fill=%22%23E8EFE6%22/><rect x=%222%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%220%22 y=%222%22 width=%222%22 height=%221%22 fill=%22%23E8EFE6%22/><rect x=%222%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%220%22 y=%223%22 width=%222%22 height=%221%22 fill=%22%23E8EFE6%22/><rect x=%222%22 y=%223%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%220%22 y=%224%22 width=%222%22 height=%221%22 fill=%22%23E8EFE6%22/><rect x=%222%22 y=%224%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/></svg>") 0 0 / 12px 20px repeat-y; image-rendering: pixelated; filter: drop-shadow(0 0 6px rgb(191 228 255 / 0.25)); }
+.vine__leaf { position: absolute; left: 10px; width: 48px; height: 16px; background: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 4%22 shape-rendering=%22crispEdges%22><rect x=%221%22 y=%220%22 width=%229%22 height=%221%22 fill=%22%23E8EFE6%22/><rect x=%2211%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23F2A3A8%22/><rect x=%220%22 y=%221%22 width=%2211%22 height=%221%22 fill=%22%23E8EFE6%22/><rect x=%2211%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23F2A3A8%22/><rect x=%220%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%221%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%233E5A64%22/><rect x=%222%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%223%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%233E5A64%22/><rect x=%224%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%225%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%233E5A64%22/><rect x=%226%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%227%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%233E5A64%22/><rect x=%228%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%229%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%233E5A64%22/><rect x=%2210%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%2211%22 y=%222%22 width=%221%22 height=%221%22 fill=%22%233E5A64%22/><rect x=%220%22 y=%223%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/><rect x=%2211%22 y=%223%22 width=%221%22 height=%221%22 fill=%22%238FB5A8%22/></svg>") 0 0 / 48px 16px no-repeat; image-rendering: pixelated;
+  transform-origin: left center; transform: scaleX(0); transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.vine__leaf--l { left: auto; right: 10px; transform-origin: right center; scale: -1 1; }
+.vine__leaf.is-on { transform: none; }
+.vine__end { position: absolute; left: -26px; display: flex; align-items: center; gap: var(--space-s); width: max-content; }
+.vine__rose { width: 64px; height: 80px; image-rendering: pixelated; transform: scale(0) translateY(20px); transform-origin: center bottom; transition: transform 0.7s cubic-bezier(0.3, 1.6, 0.5, 1); filter: drop-shadow(0 0 14px rgb(232 104 121 / 0.45)); }
+.vine__note { font: 700 var(--fs-sm) / 1.2 "Pixelify Sans", var(--font-display); color: var(--sy-coral); opacity: 0; transition: opacity 0.6s var(--ease-out) 0.3s; }
+.vine.is-done .vine__rose { transform: none; animation: sy-sway 2.4s ease-in-out 0.8s infinite alternate; }
+.vine.is-done .vine__note { opacity: 1; }
+@keyframes sy-sway { from { rotate: -4deg; } to { rotate: 4deg; } }
+@media (max-width: 71.99rem) {                   /* (narrow: a thinner stem at the edge, no leaves, a smaller rose) */
+  .vine { left: 2px; width: 6px; }
+  .vine__stem { width: 6px; background-size: 6px 10px; }
+  .vine__leaf { display: none; }
+  .vine__end { left: -2px; }
+  .vine__rose { width: 32px; height: 40px; }
+  .vine__note { display: none; }
+}
 @media (max-width: 39.99rem) {                   /* (a phone: a smaller name in the header; the plant at the right edge) */
   .sy .site-header__row { gap: var(--space-2xs); }
   .sy .site-header .sy-title--sm { font-size: 1.15rem; }
   .sy .brand img { width: 22px; height: 22px; }
-  .grow { left: auto; right: -56px; width: 120px; opacity: 0.22; }
 }
 
 /* the Russian page: a darker, purpler night (the FM-1's own interface colours), and the moose with its torch in the
@@ -720,4 +726,27 @@ h1.sy-title i:nth-child(6) { animation-delay: 0.30s; } h1.sy-title i:nth-child(7
     radial-gradient(1.5px 1.5px at 85% 70%, #E2CCFF88 50%, transparent 51%) 0 0 / 360px 400px,
     var(--sy-night);
 }
-:root[lang="ru"] .grow__rays { fill: rgb(166 107 255 / 0.14); }
+
+/* boxes: the FM-1's own panels (square-ish corners, a 2 px line, a hard shadow a pixel step down and right), the
+ * titles in Pixelify Sans */
+body.sy { --sy-box: inset 0 0 0 2px var(--sy-line), 6px 6px 0 0 rgb(0 0 0 / 0.4); --sy-box-hover: inset 0 0 0 2px var(--color-border-strong), 9px 9px 0 0 rgb(0 0 0 / 0.4); }
+.sy .card, .sy .sy-steps li, .sy .fold { border-radius: 6px; background: var(--sy-card); box-shadow: var(--sy-box); transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+.sy .card--feature:hover, .sy .sy-steps li:hover { transform: translate(-3px, -3px); box-shadow: var(--sy-box-hover); }
+.sy .fold + .fold { margin-top: var(--space-s); }
+.sy .fold > summary { border-radius: 6px; }
+.sy .card__media { margin: 0 0 var(--space-2xs); border-radius: 3px; background: var(--sy-screen); box-shadow: 0 0 0 2px var(--sy-line); }
+.sy .card__title, .sy .sy-steps b { font: 700 1.3rem / 1.15 "Pixelify Sans", var(--font-display); letter-spacing: 0.01em; }
+.sy .sy-steps li::before { border-radius: 3px; box-shadow: 3px 3px 0 0 rgb(0 0 0 / 0.4); }
+.sy .card--feature .card__title { color: var(--color-text); }
+.sy .card--feature:nth-child(1) .card__title { color: var(--sy-amber); }
+.sy .card--feature:nth-child(2) .card__title { color: var(--sy-coral); }
+.sy .card--feature:nth-child(3) .card__title { color: var(--sy-sky); }
+.sy .card--feature:nth-child(4) .card__title { color: var(--sy-jade); }
+@media (max-width: 39.99rem) { .sy .card--feature .card__media { margin: 0; } }
+.vine__stem { position: relative; }
+.vine__stem::after { content: ""; position: absolute; left: 2px; bottom: -8px; width: 8px; height: 8px; background: var(--sy-coral); box-shadow: -4px -4px 0 0 var(--sy-jade), 8px -4px 0 0 var(--sy-jade), 0 -4px 0 0 #A8324A; }
+.vine.is-done .vine__stem::after { display: none; }
+@media (max-width: 71.99rem) { .vine__stem::after { left: 1px; width: 4px; height: 4px; bottom: -4px; box-shadow: -2px -2px 0 0 var(--sy-jade), 4px -2px 0 0 var(--sy-jade); } }
+/* (Pixelify Sans draws a few Cyrillic letters oddly: on the Russian page the box titles are in Departure Mono) */
+:root[lang="ru"] .sy .card__title, :root[lang="ru"] .sy .sy-steps b, :root[lang="ru"] .vine__note { font-family: "Departure Mono", var(--font-display); font-weight: 400; font-size: 1.2rem; }
+:root[lang="ru"] .vine__note { font-size: var(--fs-sm); }

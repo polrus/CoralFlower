@@ -17,7 +17,7 @@ for f in index.html emu.js keymap.js worklet.js coralflower.wasm; do
     [ -f "$EMU/$f" ] || { echo "$EMU/$f missing: run sh tools/emu/web/build_web.sh first"; exit 1; }
 done
 mkdir -p "$OUT/fonts" "$OUT/images" "$OUT/install" "$OUT/play"
-cp web/index.html web/site.css web/fm1pkg.js web/fm1ota.js web/fm1backup.js "$OUT/"
+cp web/index.html web/site.css web/rose.svg web/fm1pkg.js web/fm1ota.js web/fm1backup.js "$OUT/"
 cp web/fonts/*.woff web/fonts/*.ttf web/fonts/OFL-*.txt "$OUT/fonts/"
 cp tools/emu/web/favicon.svg tools/emu/web/favicon-32.png tools/emu/web/apple-touch-icon.png "$OUT/"
 cp docs/images/*.png docs/images/*.gif "$OUT/images/"

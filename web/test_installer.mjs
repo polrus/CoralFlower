@@ -594,7 +594,7 @@ async function readyPage(dev, opts = {}) {
   vm.runInNewContext(pageSrc, { document: doc, location: { hash: "" }, addEventListener() {}, dispatchEvent() {}, Event: class {}, window: {},
                                 navigator: { language: "en" }, localStorage: { getItem: () => null, setItem() {} }, decodeURIComponent });
   doc.l.click({ target: { closest: (sel) => (sel === 'a[href^="#"]' ? { getAttribute: () => "#dark" } : null) } });
-  ok(html.includes('<a href="#dark">Device not found</a>') && dark.open === true, "interrupted: its link to \"Device not found\" opens that help (the page script)");
+  ok(html.includes('<a href="#dark">FM-1 not showing up?</a>') && dark.open === true, "interrupted: its link to \"Device not found\" opens that help (the page script)");
 }
 // errors map to their texts
 {

@@ -4,8 +4,8 @@
      Copyright (C) 2026 ChoralRoot FM-1 contributors (a fork of Felucca)
      Copyright (C) 2026 CoralFlower contributors; Sornyak contributors -->
 <!-- Sornyak's site, its first page (/): what Sornyak is, and its installer, in English and Russian (the button in the
-     header; data-ru holds a text's Russian, the page's own text is the English). A Sornyak grows up the side of the
-     page as it is read: a tier for each section passed, the crown shining at the end.
+     header; data-ru holds a text's Russian, the page's own text is the English). The Sornyak's stem grows down the side of the
+     page as it is read: a leaf at each section, a rose-rutabaga at the end.
      The installer is ChoralRoot FM-1's (its web/index_pkg.html): the same update protocol (fm1ota.js), package checks
      (fm1pkg.js) and backup (fm1backup.js), loaded from this folder as modules. Its button is in the first screen, where
      its progress shows; every other "Install on your FM-1" button presses that one. The firmware to install: the newest
@@ -33,28 +33,10 @@
 <body class="sy">
 <a class="skip" href="#main" data-ru="К содержимому">Skip to content</a>
 
-<!-- the Sornyak that grows as the page is read (drawn by the script at the end; decoration only) -->
-<div class="grow" aria-hidden="true">
-  <svg viewBox="0 0 40 170" preserveAspectRatio="xMidYMax meet" shape-rendering="crispEdges">
-    <defs>
-      <radialGradient id="crownGlow"><stop class="grow__g0" offset="0"/><stop class="grow__g1" offset=".3"/><stop class="grow__g2" offset="1"/></radialGradient>
-      <clipPath id="stemClip"><rect class="grow__clip" x="0" y="170" width="40" height="150"/></clipPath>
-    </defs>
-    <g class="grow__rays" shape-rendering="auto"><path d="M20 20 L-4 -24 L6 -24 Z M20 20 L33 -24 L43 -24 Z M20 20 L-40 0 L-40 12 Z M20 20 L80 0 L80 12 Z M20 20 L16 -24 L24 -24 Z M20 20 L-40 42 L-40 52 Z M20 20 L80 42 L80 52 Z"/></g>
-    <g class="grow__glow" shape-rendering="auto"><circle cx="20" cy="20" r="18" fill="url(#crownGlow)"/></g>
-    <g clip-path="url(#stemClip)"><rect x="18" y="24" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="24" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="25" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="25" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="25" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="26" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="26" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="27" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="27" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="28" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="28" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="29" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="29" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="30" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="30" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="30" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="31" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="31" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="32" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="32" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="33" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="33" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="34" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="34" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="35" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="35" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="35" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="36" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="36" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="37" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="37" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="38" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="38" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="39" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="39" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="40" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="40" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="40" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="41" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="41" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="42" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="42" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="43" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="43" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="44" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="44" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="45" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="45" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="45" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="46" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="46" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="47" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="47" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="48" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="48" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="49" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="49" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="50" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="50" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="50" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="51" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="51" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="52" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="52" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="53" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="53" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="54" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="54" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="55" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="55" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="55" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="56" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="56" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="57" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="57" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="58" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="58" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="59" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="59" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="60" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="60" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="60" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="61" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="61" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="62" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="62" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="63" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="63" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="64" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="64" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="65" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="65" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="65" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="66" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="66" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="67" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="67" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="68" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="68" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="69" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="69" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="70" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="70" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="70" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="71" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="71" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="72" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="72" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="73" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="73" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="74" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="74" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="75" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="75" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="75" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="76" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="76" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="77" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="77" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="78" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="78" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="79" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="79" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="80" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="80" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="80" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="81" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="81" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="82" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="82" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="83" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="83" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="84" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="85" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="85" width="2" height="1" fill="#E8EFE6"/><rect x="20" y="85" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="86" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="86" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="87" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="87" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="88" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="88" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="89" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="89" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="90" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="90" width="2" height="1" fill="#E8EFE6"/><rect x="20" y="90" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="91" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="91" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="92" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="92" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="93" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="93" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="94" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="94" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="95" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="95" width="2" height="1" fill="#E8EFE6"/><rect x="20" y="95" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="96" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="96" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="97" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="97" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="98" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="98" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="99" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="99" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="100" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="100" width="2" height="1" fill="#E8EFE6"/><rect x="20" y="100" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="101" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="101" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="102" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="102" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="103" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="103" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="104" width="3" height="1" fill="#E8EFE6"/><rect x="20" y="104" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="105" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="105" width="2" height="1" fill="#E8EFE6"/><rect x="20" y="105" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="106" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="106" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="107" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="107" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="108" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="108" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="109" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="109" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="110" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="110" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="110" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="111" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="111" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="112" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="112" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="113" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="113" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="114" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="115" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="115" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="115" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="116" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="116" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="117" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="117" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="118" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="118" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="119" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="119" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="120" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="120" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="120" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="121" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="121" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="122" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="122" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="123" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="123" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="124" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="124" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="125" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="125" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="125" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="126" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="126" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="127" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="127" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="128" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="128" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="129" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="129" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="130" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="130" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="130" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="131" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="131" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="132" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="132" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="133" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="133" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="134" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="134" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="135" width="1" height="1" fill="#8FB5A8"/><rect x="20" y="135" width="2" height="1" fill="#E8EFE6"/><rect x="22" y="135" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="136" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="136" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="137" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="137" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="138" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="138" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="139" width="3" height="1" fill="#E8EFE6"/><rect x="22" y="139" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="140" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="140" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="140" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="141" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="141" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="142" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="142" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="143" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="143" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="144" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="145" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="145" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="145" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="146" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="146" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="147" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="147" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="148" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="148" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="149" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="149" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="150" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="150" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="150" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="151" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="151" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="152" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="152" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="153" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="153" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="154" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="154" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="155" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="155" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="155" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="156" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="156" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="157" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="157" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="158" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="158" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="159" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="159" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="160" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="160" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="160" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="161" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="161" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="162" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="162" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="163" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="163" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="164" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="164" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="165" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="165" width="2" height="1" fill="#E8EFE6"/><rect x="21" y="165" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="166" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="166" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="167" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="167" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="168" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="168" width="1" height="1" fill="#8FB5A8"/><rect x="18" y="169" width="3" height="1" fill="#E8EFE6"/><rect x="21" y="169" width="1" height="1" fill="#8FB5A8"/></g>
-    <g class="grow__tier" data-at=".2"><rect x="5" y="142" width="1" height="1" fill="#F2A3A8"/><rect x="6" y="142" width="28" height="1" fill="#E8EFE6"/><rect x="4" y="143" width="1" height="1" fill="#8FB5A8"/><rect x="5" y="143" width="29" height="1" fill="#E8EFE6"/><rect x="34" y="143" width="1" height="1" fill="#8FB5A8"/><rect x="4" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="5" y="144" width="1" height="1" fill="#3E5A64"/><rect x="6" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="7" y="144" width="1" height="1" fill="#3E5A64"/><rect x="8" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="9" y="144" width="1" height="1" fill="#3E5A64"/><rect x="10" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="11" y="144" width="1" height="1" fill="#3E5A64"/><rect x="12" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="13" y="144" width="1" height="1" fill="#3E5A64"/><rect x="14" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="15" y="144" width="1" height="1" fill="#3E5A64"/><rect x="16" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="144" width="1" height="1" fill="#3E5A64"/><rect x="18" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="144" width="1" height="1" fill="#3E5A64"/><rect x="20" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="21" y="144" width="1" height="1" fill="#3E5A64"/><rect x="22" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="23" y="144" width="1" height="1" fill="#3E5A64"/><rect x="24" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="25" y="144" width="1" height="1" fill="#3E5A64"/><rect x="26" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="27" y="144" width="1" height="1" fill="#3E5A64"/><rect x="28" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="29" y="144" width="1" height="1" fill="#3E5A64"/><rect x="30" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="31" y="144" width="1" height="1" fill="#3E5A64"/><rect x="32" y="144" width="1" height="1" fill="#8FB5A8"/><rect x="33" y="144" width="1" height="1" fill="#3E5A64"/><rect x="34" y="144" width="1" height="1" fill="#8FB5A8"/></g>
-    <g class="grow__tier" data-at=".42"><rect x="7" y="112" width="24" height="1" fill="#E8EFE6"/><rect x="31" y="112" width="1" height="1" fill="#F2A3A8"/><rect x="6" y="113" width="1" height="1" fill="#8FB5A8"/><rect x="7" y="113" width="25" height="1" fill="#E8EFE6"/><rect x="32" y="113" width="1" height="1" fill="#8FB5A8"/><rect x="6" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="7" y="114" width="1" height="1" fill="#3E5A64"/><rect x="8" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="9" y="114" width="1" height="1" fill="#3E5A64"/><rect x="10" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="11" y="114" width="1" height="1" fill="#3E5A64"/><rect x="12" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="13" y="114" width="1" height="1" fill="#3E5A64"/><rect x="14" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="15" y="114" width="1" height="1" fill="#3E5A64"/><rect x="16" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="114" width="1" height="1" fill="#3E5A64"/><rect x="18" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="114" width="1" height="1" fill="#3E5A64"/><rect x="20" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="21" y="114" width="1" height="1" fill="#3E5A64"/><rect x="22" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="23" y="114" width="1" height="1" fill="#3E5A64"/><rect x="24" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="25" y="114" width="1" height="1" fill="#3E5A64"/><rect x="26" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="27" y="114" width="1" height="1" fill="#3E5A64"/><rect x="28" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="29" y="114" width="1" height="1" fill="#3E5A64"/><rect x="30" y="114" width="1" height="1" fill="#8FB5A8"/><rect x="31" y="114" width="1" height="1" fill="#3E5A64"/><rect x="32" y="114" width="1" height="1" fill="#8FB5A8"/></g>
-    <g class="grow__tier" data-at=".63"><rect x="8" y="82" width="1" height="1" fill="#F2A3A8"/><rect x="9" y="82" width="20" height="1" fill="#E8EFE6"/><rect x="7" y="83" width="1" height="1" fill="#8FB5A8"/><rect x="8" y="83" width="21" height="1" fill="#E8EFE6"/><rect x="29" y="83" width="1" height="1" fill="#8FB5A8"/><rect x="7" y="84" width="2" height="1" fill="#8FB5A8"/><rect x="9" y="84" width="1" height="1" fill="#3E5A64"/><rect x="10" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="11" y="84" width="1" height="1" fill="#3E5A64"/><rect x="12" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="13" y="84" width="1" height="1" fill="#3E5A64"/><rect x="14" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="15" y="84" width="1" height="1" fill="#3E5A64"/><rect x="16" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="84" width="1" height="1" fill="#3E5A64"/><rect x="18" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="84" width="1" height="1" fill="#3E5A64"/><rect x="20" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="21" y="84" width="1" height="1" fill="#3E5A64"/><rect x="22" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="23" y="84" width="1" height="1" fill="#3E5A64"/><rect x="24" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="25" y="84" width="1" height="1" fill="#3E5A64"/><rect x="26" y="84" width="1" height="1" fill="#8FB5A8"/><rect x="27" y="84" width="1" height="1" fill="#3E5A64"/><rect x="28" y="84" width="2" height="1" fill="#8FB5A8"/></g>
-    <g class="grow__tier" data-at=".82"><rect x="12" y="54" width="16" height="1" fill="#E8EFE6"/><rect x="28" y="54" width="1" height="1" fill="#F2A3A8"/><rect x="11" y="55" width="1" height="1" fill="#8FB5A8"/><rect x="12" y="55" width="17" height="1" fill="#E8EFE6"/><rect x="29" y="55" width="1" height="1" fill="#8FB5A8"/><rect x="11" y="56" width="2" height="1" fill="#8FB5A8"/><rect x="13" y="56" width="1" height="1" fill="#3E5A64"/><rect x="14" y="56" width="1" height="1" fill="#8FB5A8"/><rect x="15" y="56" width="1" height="1" fill="#3E5A64"/><rect x="16" y="56" width="1" height="1" fill="#8FB5A8"/><rect x="17" y="56" width="1" height="1" fill="#3E5A64"/><rect x="18" y="56" width="1" height="1" fill="#8FB5A8"/><rect x="19" y="56" width="1" height="1" fill="#3E5A64"/><rect x="20" y="56" width="1" height="1" fill="#8FB5A8"/><rect x="21" y="56" width="1" height="1" fill="#3E5A64"/><rect x="22" y="56" width="1" height="1" fill="#8FB5A8"/><rect x="23" y="56" width="1" height="1" fill="#3E5A64"/><rect x="24" y="56" width="1" height="1" fill="#8FB5A8"/><rect x="25" y="56" width="1" height="1" fill="#3E5A64"/><rect x="26" y="56" width="1" height="1" fill="#8FB5A8"/><rect x="27" y="56" width="1" height="1" fill="#3E5A64"/><rect x="28" y="56" width="2" height="1" fill="#8FB5A8"/></g>
-    <g class="grow__crown" data-at=".93"><rect x="18" y="13" width="5" height="1" fill="#8FB5A8"/><rect x="16" y="14" width="2" height="1" fill="#8FB5A8"/><rect x="18" y="14" width="5" height="1" fill="#E8EFE6"/><rect x="23" y="14" width="2" height="1" fill="#8FB5A8"/><rect x="15" y="15" width="2" height="1" fill="#8FB5A8"/><rect x="17" y="15" width="7" height="1" fill="#E8EFE6"/><rect x="24" y="15" width="2" height="1" fill="#8FB5A8"/><rect x="14" y="16" width="2" height="1" fill="#8FB5A8"/><rect x="16" y="16" width="9" height="1" fill="#E8EFE6"/><rect x="25" y="16" width="2" height="1" fill="#8FB5A8"/><rect x="14" y="17" width="1" height="1" fill="#8FB5A8"/><rect x="15" y="17" width="11" height="1" fill="#E8EFE6"/><rect x="26" y="17" width="1" height="1" fill="#8FB5A8"/><rect x="13" y="18" width="1" height="1" fill="#8FB5A8"/><rect x="14" y="18" width="5" height="1" fill="#E8EFE6"/><rect x="19" y="18" width="2" height="1" fill="#FFFFFF"/><rect x="21" y="18" width="6" height="1" fill="#E8EFE6"/><rect x="27" y="18" width="1" height="1" fill="#8FB5A8"/><rect x="13" y="19" width="1" height="1" fill="#8FB5A8"/><rect x="14" y="19" width="4" height="1" fill="#E8EFE6"/><rect x="18" y="19" width="1" height="1" fill="#FFFFFF"/><rect x="19" y="19" width="8" height="1" fill="#E8EFE6"/><rect x="27" y="19" width="1" height="1" fill="#8FB5A8"/><rect x="13" y="20" width="1" height="1" fill="#8FB5A8"/><rect x="14" y="20" width="13" height="1" fill="#E8EFE6"/><rect x="27" y="20" width="1" height="1" fill="#8FB5A8"/><rect x="13" y="21" width="1" height="1" fill="#8FB5A8"/><rect x="14" y="21" width="7" height="1" fill="#E8EFE6"/><rect x="21" y="21" width="1" height="1" fill="#F2A3A8"/><rect x="22" y="21" width="5" height="1" fill="#E8EFE6"/><rect x="27" y="21" width="1" height="1" fill="#8FB5A8"/><rect x="13" y="22" width="1" height="1" fill="#8FB5A8"/><rect x="14" y="22" width="4" height="1" fill="#E8EFE6"/><rect x="18" y="22" width="1" height="1" fill="#F5B321"/><rect x="19" y="22" width="8" height="1" fill="#E8EFE6"/><rect x="27" y="22" width="1" height="1" fill="#8FB5A8"/><rect x="14" y="23" width="1" height="1" fill="#8FB5A8"/><rect x="15" y="23" width="11" height="1" fill="#E8EFE6"/><rect x="26" y="23" width="1" height="1" fill="#8FB5A8"/><rect x="14" y="24" width="2" height="1" fill="#8FB5A8"/><rect x="16" y="24" width="9" height="1" fill="#E8EFE6"/><rect x="25" y="24" width="2" height="1" fill="#8FB5A8"/><rect x="15" y="25" width="2" height="1" fill="#8FB5A8"/><rect x="17" y="25" width="7" height="1" fill="#E8EFE6"/><rect x="24" y="25" width="2" height="1" fill="#8FB5A8"/><rect x="16" y="26" width="2" height="1" fill="#8FB5A8"/><rect x="18" y="26" width="5" height="1" fill="#E8EFE6"/><rect x="23" y="26" width="2" height="1" fill="#8FB5A8"/><rect x="18" y="27" width="5" height="1" fill="#8FB5A8"/></g>
-    <g class="grow__sparks"><rect x="20" y="9" width="1" height="1" fill="#FFFFFF"/><rect x="31" y="12" width="1" height="1" fill="#F5B321"/><rect x="9" y="14" width="1" height="1" fill="#3CE0D4"/><rect x="5" y="20" width="1" height="1" fill="#F2A3A8"/><rect x="6" y="20" width="1" height="1" fill="#2B1A2E"/><rect x="7" y="20" width="1" height="1" fill="#F2A3A8"/><rect x="5" y="21" width="1" height="1" fill="#E86879"/><rect x="6" y="21" width="1" height="1" fill="#2B1A2E"/><rect x="7" y="21" width="1" height="1" fill="#E86879"/><rect x="32" y="22" width="1" height="1" fill="#F2A3A8"/><rect x="33" y="22" width="1" height="1" fill="#2B1A2E"/><rect x="34" y="22" width="1" height="1" fill="#F2A3A8"/><rect x="32" y="23" width="1" height="1" fill="#E86879"/><rect x="33" y="23" width="1" height="1" fill="#2B1A2E"/><rect x="34" y="23" width="1" height="1" fill="#E86879"/><rect x="7" y="30" width="1" height="1" fill="#F5B321"/><rect x="33" y="33" width="1" height="1" fill="#3CE0D4"/><rect x="12" y="40" width="1" height="1" fill="#F2A3A8"/><rect x="29" y="44" width="1" height="1" fill="#3CE0D4"/></g>
-  </svg>
-</div>
 
 <header class="site-header">
   <div class="container site-header__row">
-    <a class="brand" href="./" aria-label="Sornyak"><img src="favicon.svg" width="28" height="28" alt=""><span class="sy-title sy-title--sm"><i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></span></a>
+    <a class="brand" href="./" aria-label="Sornyak"><span class="sy-title sy-title--sm"><i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></span></a>
     <nav class="site-nav" aria-label="Sections">
       <a href="#what" data-ru="Что умеет">What it does</a>
       <a href="#install-how" data-ru="Установка">Install</a>
@@ -69,16 +51,22 @@
 </header>
 
 <main id="main">
+  <!-- the Sornyak's stem growing down the page as it is read: a leaf at each section, a rose-rutabaga at the end (the
+       page's script; decoration only) -->
+  <div class="vine" aria-hidden="true">
+    <div class="vine__stem"></div>
+    <div class="vine__end"><img class="vine__rose" src="rose.svg" width="64" height="80" alt=""><p class="vine__note" data-ru="Выросла роза-брюква!">You grew a rose-rutabaga!</p></div>
+  </div>
   <!-- 1 hero: what it is, one action (the installer itself) -->
   <section class="hero sy-hero" id="install" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__pitch">
         <h1 class="sy-title" id="hero-title" tabindex="-1" aria-label="Sornyak"><i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></h1>
-        <p class="hero__lead" data-ru="Твой M-VAVE&nbsp;FM-1 играет аккорды, а на экране лосик светит фонариком, пока ты играешь.">Your M-VAVE&nbsp;FM-1 plays chords, and a little weed grows on its screen while you play.</p>
+        <p class="hero__lead" data-ru="Прошивка, с которой FM-1 играет аккорды с одной клавиши. А на экране под твою музыку что-то растёт и светится.">Firmware that makes your FM-1 play chords from a single key, while something on its screen grows and glows to your music.</p>
         <div class="installer">
           <button class="btn btn--primary btn--lg" id="go" type="button" disabled>Install on your FM-1</button>
           <p class="installer__ver" id="ver"></p>
-          <p class="note" id="nomidi" hidden data-ru="Для установки нужен <b>Chrome или Edge на компьютере</b>. Здесь можно <a href=&quot;play/&quot;>поиграть со звуком</a>.">Installing needs <b>Chrome or Edge on a computer</b>. Here you can still <a href="play/">play with sound</a>.</p>
+          <p class="note" id="nomidi" hidden data-ru="Ставится только из <b>Chrome или Edge на компьютере</b>. А здесь можно просто <a href=&quot;play/&quot;>потыкать со звуком</a>.">Installing needs <b>Chrome or Edge on a computer</b>. Here you can still <a href="play/">play with sound</a>.</p>
           <noscript><p class="note note--warn">The installer needs JavaScript to talk to the FM-1.</p></noscript>
           <progress id="bar" max="100" value="0" aria-label="Install progress"></progress>
           <p class="installer__status" id="status" role="status"></p>
@@ -86,22 +74,22 @@
           <label class="check" id="force-box" hidden><input id="force-risk" type="checkbox"><span><b>I understand the risk.</b> Install over this firmware anyway.</span></label>
           <div class="panel panel--ok" id="done" role="status" hidden>
             <p class="title" id="done-line"></p>
-            <p data-ru="FM-1 перезапустился с Sornyak. Можно отключать кабель.">The FM-1 restarted with Sornyak. You can unplug it now.</p>
-            <p id="done-backup" data-ru="Копию звуков и паттернов можно сохранить в «<a href=&quot;#backup&quot;>Резервная копия</a>» ниже.">To keep a copy of your sounds and patterns, use “<a href="#backup">Back up and restore</a>” below.</p>
+            <p data-ru="Всё, на FM-1 теперь Sornyak. Кабель можно выдёргивать.">The FM-1 restarted with Sornyak. You can unplug it now.</p>
+            <p id="done-backup" data-ru="Хочешь сохранить звуки и паттерны, загляни в «<a href=&quot;#backup&quot;>Резервную копию</a>» ниже.">To keep a copy of your sounds and patterns, use “<a href="#backup">Back up and restore</a>” below.</p>
           </div>
           <div class="panel panel--bad" id="interrupted" role="alert" hidden>
-            <h3 data-ru="Установка остановилась. Почти всегда её можно начать заново.">The install stopped. In most cases, you can just start again.</h3>
-            <p data-ru="<b>Остановилась до «Switching to update mode»?</b> Ничего не записано. Подключи кабель и нажми «Установить» снова."><b>Stopped before “Switching to update mode”?</b> Nothing was written. Plug the cable back in and press Install again.</p>
-            <p data-ru="<b>Остановилась во время записи, FM-1 включён?</b> Он ждёт в режиме обновления с чёрным экраном. Подключи кабель и нажми «Установить» снова."><b>Stopped while writing, with the FM-1 still on?</b> It waits in update mode with a black screen. Plug the cable back in and press Install again.</p>
-            <p data-ru="<b>Выключился или сел аккумулятор?</b> Включи его: три коротких вспышки и чёрный экран значат режим обновления. Нажми «Установить»."><b>Did it switch off, or did the battery die?</b> Switch it on. Three short flashes and a black screen mean update mode: press Install.</p>
-            <p data-ru="<b>Одна долгая вспышка или диск WL82 UBOOT1.00?</b> Смотри «<a href=&quot;#dark&quot;>Устройство не найдено</a>»."><b>One long flash, or a USB disk called WL82 UBOOT1.00?</b> See “<a href="#dark">Device not found</a>”.</p>
+            <h3 data-ru="Установка оборвалась. Без паники: обычно хватает начать заново.">The install stopped. In most cases, you can just start again.</h3>
+            <p data-ru="<b>Оборвалось до «Switching to update mode»?</b> Ничего не записалось. Воткни кабель обратно и жми «Установить»."><b>Stopped before “Switching to update mode”?</b> Nothing was written. Plug the cable back in and press Install again.</p>
+            <p data-ru="<b>Оборвалось посреди записи, а FM-1 включён?</b> Он ждёт в режиме обновления с чёрным экраном. Воткни кабель и жми «Установить»."><b>Stopped while writing, with the FM-1 still on?</b> It waits in update mode with a black screen. Plug the cable back in and press Install again.</p>
+            <p data-ru="<b>Выключился или сел?</b> Включи. Три короткие вспышки и чёрный экран значат режим обновления: жми «Установить»."><b>Did it switch off, or did the battery die?</b> Switch it on. Three short flashes and a black screen mean update mode: press Install.</p>
+            <p data-ru="<b>Одна длинная вспышка или диск WL82 UBOOT1.00?</b> Тебе сюда: «<a href=&quot;#dark&quot;>FM-1 не находится?</a>»."><b>One long flash, or a USB disk called WL82 UBOOT1.00?</b> See “<a href="#dark">FM-1 not showing up?</a>”.</p>
           </div>
         </div>
-        <a class="btn btn--ghost hero__play" href="play/"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h2v1h2v1h2v1h2v4h-2v1h-2v1h-2v1h-2z"/></svg><span data-ru="Сначала попробовать в браузере">Try it in your browser first</span></a>
+        <a class="btn btn--ghost hero__play" href="play/"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h2v1h2v1h2v1h2v4h-2v1h-2v1h-2v1h-2z"/></svg><span data-ru="Сначала потыкать в браузере">Try it in your browser first</span></a>
         <ul class="sy-facts">
-          <li data-ru="Бесплатно и с открытым кодом">Free and open source</li>
-          <li data-ru="Ставится за минуту">Installs in a minute</li>
-          <li data-ru="Можно вернуть заводскую">You can switch back</li>
+          <li data-ru="Бесплатно, код открыт">Free and open source</li>
+          <li data-ru="Встаёт за минуту">Installs in a minute</li>
+          <li data-ru="Заводскую можно вернуть">You can switch back</li>
         </ul>
       </div>
       <div class="hero__visual">
@@ -116,29 +104,29 @@
   <section class="section" id="what" aria-labelledby="what-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow sy-eyebrow" data-ru="Ярус 1 · Что умеет">Tier 1 · What it does</p>
-        <h2 class="display-2" id="what-title" data-ru="Аккорды одной клавишей, песня из четырёх дорожек">Chords from one key, a song from four tracks</h2>
+        <p class="eyebrow sy-eyebrow" data-ru="Росток 1 · Что умеет">Sprout 1 · What it does</p>
+        <h2 class="display-2" id="what-title" data-ru="Аккорд с одной клавиши, песня из четырёх дорожек">Chords from one key, a song from four tracks</h2>
       </div>
       <div class="grid grid--4">
         <article class="card card--feature">
           <div class="card__media"><img src="images/site-chords.png" width="480" height="480" alt="HOME: the chord's name over the night hill" loading="lazy"></div>
           <h3 class="card__title" data-ru="Аккорды">Chords</h3>
-          <p class="card__text" data-ru="Нижние клавиши играют лад (их 27), верхние превращают каждую ноту в аккорд.">The lower keys play a scale (27 to pick from); an upper key turns every note into a chord.</p>
+          <p class="card__text" data-ru="Нижние клавиши играют лад (выбирай из 27), верхние превращают любую ноту в аккорд.">The lower keys play a scale (27 to pick from); an upper key turns every note into a chord.</p>
         </article>
         <article class="card card--feature">
           <div class="card__media"><img src="images/site-seq.png" width="480" height="480" alt="The SEQUENCER: Pattern A with its tracks High, Mid, Low and Drums" loading="lazy"></div>
-          <h3 class="card__title" data-ru="Секвенсор на 4 дорожки">A four-track sequencer</h3>
-          <p class="card__text" data-ru="HIGH, MID, LOW и DRUMS, у каждой свой звук. Восемь паттернов и песня из них.">HIGH, MID, LOW and DRUMS, each with its own sound. Eight patterns, and a song made of them.</p>
+          <h3 class="card__title" data-ru="Секвенсор на четыре дорожки">A four-track sequencer</h3>
+          <p class="card__text" data-ru="HIGH, MID, LOW и DRUMS, у каждой свой звук. Восемь паттернов, из них собирается песня.">HIGH, MID, LOW and DRUMS, each with its own sound. Eight patterns, and a song made of them.</p>
         </article>
         <article class="card card--feature">
           <div class="card__media"><img src="images/site-rhythm.png" width="480" height="480" alt="The rhythm machine playing Break: its drums in rows of hits" loading="lazy"></div>
-          <h3 class="card__title" data-ru="Бит без остановки">Change the beat live</h3>
-          <p class="card__text" data-ru="36 ритмов от Pop до Breakcore. Меняй бит под играющим паттерном, ничего не останавливая.">36 rhythms from Pop to Breakcore. Swap the beat under a playing pattern without stopping.</p>
+          <h3 class="card__title" data-ru="Бит на ходу">Change the beat live</h3>
+          <p class="card__text" data-ru="36 ритмов, от попсы до брейккора. Меняй бит прямо под играющим паттерном, ничего не тормозя.">36 rhythms from Pop to Breakcore. Swap the beat under a playing pattern without stopping.</p>
         </article>
         <article class="card card--feature">
           <div class="card__media"><img src="images/site-torch.png" width="480" height="480" alt="The torch: a small yellow moose on a night hill shines a torch into the stars" loading="lazy"></div>
           <h3 class="card__title" data-ru="Две ночные сцены">Two night scenes</h3>
-          <p class="card__text" data-ru="Лосик с фонариком и сорняк. Растут с каждой записанной дорожкой и двигаются в такт.">A moose with a torch, and the Sornyak. They grow with every recorded track and move on the beat.</p>
+          <p class="card__text" data-ru="Лосик с фонариком и сорняк. С каждой записанной дорожкой они разрастаются и качаются в такт.">A moose with a torch, and the Sornyak. They grow with every recorded track and move on the beat.</p>
         </article>
       </div>
     </div>
@@ -148,14 +136,14 @@
   <section class="section sy-band" id="how-it-plays" aria-labelledby="plays-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow sy-eyebrow" data-ru="Ярус 2 · Как это играет">Tier 2 · How it plays</p>
-        <h2 class="display-2" id="plays-title" data-ru="Записать трек за четыре шага">A track in four steps</h2>
+        <p class="eyebrow sy-eyebrow" data-ru="Росток 2 · Как играть">Sprout 2 · How to play</p>
+        <h2 class="display-2" id="plays-title" data-ru="Выращиваем розу-брюкву за четыре шага">Grow a rose-rutabaga in four steps</h2>
       </div>
       <ol class="sy-steps">
-        <li><b data-ru="Сыграй">Play</b><span data-ru="На HOME играй аккорды и ноты. Этот звук только твой и никогда не записывается.">Play chords and notes on HOME. That sound is yours alone and is never recorded.</span></li>
-        <li><b data-ru="Запиши">Record</b><span data-ru="SEQ, выбери дорожку, REC. После отсчёта всё сыгранное ложится в паттерн.">Press SEQ, pick a track, press REC. After a count-in, what you play goes into the pattern.</span></li>
-        <li><b data-ru="Подбери звук">Pick a sound</b><span data-ru="PRESETS на дорожке меняет её звук только в этом паттерне. На LOW только басы.">PRESETS on a track changes its sound in that pattern only. LOW offers just the basses.</span></li>
-        <li><b data-ru="Смени бит">Change the beat</b><span data-ru="В драм-машине PLAY подкладывает ритм со следующего такта, EDIT оставляет его новым паттерном.">In the rhythm machine, PLAY drops a rhythm in at the next bar; EDIT keeps it as a new pattern.</span></li>
+        <li><b data-ru="Играй">Play</b><span data-ru="На HOME играй аккорды и ноты. Этот звук только твой, в запись он не попадает.">Play chords and notes on HOME. That sound is yours alone and is never recorded.</span></li>
+        <li><b data-ru="Пиши">Record</b><span data-ru="Жми SEQ, выбирай дорожку, потом REC. После отсчёта всё, что сыграешь, ляжет в паттерн.">Press SEQ, pick a track, press REC. After a count-in, what you play goes into the pattern.</span></li>
+        <li><b data-ru="Крути звук">Pick a sound</b><span data-ru="PRESETS на дорожке меняет её звук только в этом паттерне. На LOW одни басы, без лишнего.">PRESETS on a track changes its sound in that pattern only. LOW offers just the basses.</span></li>
+        <li><b data-ru="Меняй бит">Change the beat</b><span data-ru="В драм-машине PLAY подкидывает ритм со следующего такта, а EDIT сохраняет его новым паттерном.">In the rhythm machine, PLAY drops a rhythm in at the next bar; EDIT keeps it as a new pattern.</span></li>
       </ol>
     </div>
   </section>
@@ -164,16 +152,16 @@
   <section class="section" id="install-how" aria-labelledby="how-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow sy-eyebrow" data-ru="Ярус 3 · Установка">Tier 3 · Install</p>
-        <h2 class="display-2" id="how-title" data-ru="Минута, и готово">About a minute, and done</h2>
+        <p class="eyebrow sy-eyebrow" data-ru="Росток 3 · Установка">Sprout 3 · Install</p>
+        <h2 class="display-2" id="how-title" data-ru="Одна минута, и всё">About a minute, and done</h2>
       </div>
       <ol class="sy-steps sy-steps--3">
-        <li><b data-ru="Подключи">Plug in</b><span data-ru="Кабелем с данными, напрямую, без хаба. Заряди FM-1 и закрой программы с MIDI.">With a data cable, straight in, no hub. Charge the FM-1 and quit other MIDI apps.</span></li>
-        <li><b data-ru="Открой в Chrome или Edge">Open in Chrome or Edge</b><span data-ru="На компьютере. Разреши доступ к MIDI.">On a computer. Allow MIDI when asked.</span></li>
-        <li><b data-ru="Нажми «Установить»">Press Install</b><span data-ru="Не закрывай страницу и не отключай кабель, пока она не скажет «Готово».">Keep this page open and the cable in until it says Done.</span></li>
+        <li><b data-ru="Подключи">Plug in</b><span data-ru="Кабелем с данными, напрямую, без хаба. Заряди FM-1 и закрой всё, что работает с MIDI.">With a data cable, straight in, no hub. Charge the FM-1 and quit other MIDI apps.</span></li>
+        <li><b data-ru="Открой в Chrome или Edge">Open in Chrome or Edge</b><span data-ru="На компьютере. Когда спросят про MIDI, разреши.">On a computer. Allow MIDI when asked.</span></li>
+        <li><b data-ru="Нажми «Установить»">Press Install</b><span data-ru="Не закрывай страницу и не выдёргивай кабель, пока не увидишь «Готово».">Keep this page open and the cable in until it says Done.</span></li>
       </ol>
       <div class="how__cta"><a class="btn btn--primary btn--lg" href="#install" data-install data-ru="Установить на FM-1">Install on your FM-1</a></div>
-      <p class="caption sy-risk" data-ru="Установка прошивки на твой страх и риск. Заводскую прошивку всегда можно вернуть с <a href=&quot;https://www.m-vave.com/download&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>m-vave.com</a>.">Installing firmware is at your own risk. You can always go back to the official firmware from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">m-vave.com</a>.</p>
+      <p class="caption sy-risk" data-ru="Ставишь прошивку на свой страх и риск. Но заводскую всегда можно вернуть с <a href=&quot;https://www.m-vave.com/download&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>m-vave.com</a>.">Installing firmware is at your own risk. You can always go back to the official firmware from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">m-vave.com</a>.</p>
 
       <h3 class="tools__title" data-ru="Инструменты">Tools</h3>
       <div class="tools">
@@ -184,7 +172,7 @@
             <p class="note" id="backup-note" role="status" hidden></p>
             <div class="fold__cols">
               <div>
-                <p data-ru="Копия это один файл .json: настройки, паттерны, песня и твои звуки. «Восстановить» проверяет файл и записывает его обратно.">A backup is one .json file: settings, patterns, the song and your sounds. Restore checks it, writes it back and restarts the FM-1.</p>
+                <p data-ru="Копия это один .json-файл: настройки, паттерны, песня и твои звуки. «Восстановить» проверит файл и зальёт его обратно.">A backup is one .json file: settings, patterns, the song and your sounds. Restore checks it, writes it back and restarts the FM-1.</p>
               </div>
               <div>
                 <div class="actions"><button class="btn btn--secondary" id="backup-go" type="button" disabled data-ru="Сохранить копию">Back up</button></div>
@@ -204,7 +192,7 @@
           <div class="fold__body">
             <div class="fold__cols">
               <div>
-                <p data-ru="Скачай FM-1 V15 с <a href=&quot;https://www.m-vave.com/download&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>M-VAVE</a> и выбери его файл FM-1.fwsc здесь. Сначала страница сохранит копию твоих данных.">Download FM-1 V15 from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">M-VAVE</a> and choose its FM-1.fwsc here. The page saves a backup of your data first.</p>
+                <p data-ru="Скачай FM-1 V15 у <a href=&quot;https://www.m-vave.com/download&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>M-VAVE</a> и выбери здесь его FM-1.fwsc. Страница сначала сохранит копию твоих данных.">Download FM-1 V15 from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">M-VAVE</a> and choose its FM-1.fwsc here. The page saves a backup of your data first.</p>
               </div>
               <div>
                 <div class="filepick">
@@ -221,28 +209,28 @@
             <div class="panel panel--ok" id="stock-done" role="status" hidden>
               <p class="title" id="stock-done-line"></p>
               <p id="stock-done-data"></p>
-              <p data-ru="Чтобы вернуться: установи Sornyak кнопкой наверху, потом «Восстановить» с этой копией.">To come back, install Sornyak with the button at the top, then Restore that backup.</p>
+              <p data-ru="Захочешь обратно: поставь Sornyak кнопкой наверху и сделай «Восстановить» с этой копией.">To come back, install Sornyak with the button at the top, then Restore that backup.</p>
             </div>
             <div class="panel panel--bad" id="stock-interrupted" role="alert" hidden>
-              <h3 data-ru="Возврат остановился.">The return stopped.</h3>
-              <p data-ru="Подключи кабель и нажми кнопку снова. Если FM-1 ждёт с чёрным экраном, отметь «Я заканчиваю прерванное обновление».">Plug the cable back in and press the button again. If the FM-1 waits with a black screen, tick “I’m finishing an update that was cut off”.</p>
+              <h3 data-ru="Возврат оборвался.">The return stopped.</h3>
+              <p data-ru="Воткни кабель и жми кнопку ещё раз. Если FM-1 висит с чёрным экраном, поставь галочку «Я заканчиваю прерванное обновление».">Plug the cable back in and press the button again. If the FM-1 waits with a black screen, tick “I’m finishing an update that was cut off”.</p>
             </div>
             <details class="log-fold"><summary>Log</summary><pre class="log" id="stock-log"></pre></details>
           </div>
         </details>
         <details class="fold" id="dark">
-          <summary data-ru="Устройство не найдено?">Device not found?</summary>
+          <summary data-ru="FM-1 не находится?">FM-1 not showing up?</summary>
           <div class="fold__body">
             <div class="fold__cols">
               <div>
-                <p data-ru="<b>Сначала кабель.</b> Кабель с данными, напрямую, без хаба. Закрой другие MIDI-программы и нажми «Установить» снова."><b>Check the cable first.</b> A data cable, straight in, no hub. Quit other MIDI apps and press Install again.</p>
-                <p data-ru="<b>Режим обновления вручную.</b> Выключи FM-1, зажми OCT&minus; и включи. Три вспышки и чёрный экран: нажми «Установить». Выйти: выключить и включить."><b>Update mode by hand.</b> Switch the FM-1 off, hold OCT&minus; and switch it on. Three flashes and a black screen: press Install. To leave, switch it off and on.</p>
-                <p data-ru="<b>Одна долгая вспышка?</b> Выключи на 10 секунд и попробуй ещё раз."><b>One long flash?</b> Switch off for 10 seconds and try again.</p>
+                <p data-ru="<b>Сначала кабель.</b> Нужен кабель с данными, воткнутый напрямую, без хаба. Закрой другие MIDI-программы и жми «Установить» снова."><b>Check the cable first.</b> A data cable, straight in, no hub. Quit other MIDI apps and press Install again.</p>
+                <p data-ru="<b>Режим обновления вручную.</b> Выключи FM-1, зажми OCT&minus; и включи. Три вспышки и чёрный экран? Жми «Установить». Выйти: выключить и включить."><b>Update mode by hand.</b> Switch the FM-1 off, hold OCT&minus; and switch it on. Three flashes and a black screen: press Install. To leave, switch it off and on.</p>
+                <p data-ru="<b>Одна длинная вспышка?</b> Выключи секунд на десять и попробуй ещё."><b>One long flash?</b> Switch off for 10 seconds and try again.</p>
               </div>
               <div>
-                <p data-ru="<b>Надпись SAFE MODE?</b> Прошивка дважды упала при старте и запустилась без твоих данных. Они целы: выключи и включи FM-1."><b>SAFE MODE on the screen?</b> It crashed twice while starting, so it started without your data. The data is untouched: switch off and on.</p>
-                <p data-ru="<b>Чёрный экран и диск WL82 UBOOT1.00?</b> Не форматируй его. Заводскую прошивку вернёт <a href=&quot;https://github.com/Quixotic7/MvaveFM1Unbricker&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>MvaveFM1Unbricker</a>."><b>A black screen and a USB disk called WL82 UBOOT1.00?</b> Don’t format it. <a href="https://github.com/Quixotic7/MvaveFM1Unbricker" target="_blank" rel="noopener">MvaveFM1Unbricker</a> puts the official firmware back.</p>
-                <p data-ru="<b>Вообще ничего?</b> Тогда помогает железо: <a href=&quot;https://github.com/kurogedelic/FM-1-transporter&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>FM-1-transporter</a>."><b>Nothing at all?</b> Then it takes hardware: <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>.</p>
+                <p data-ru="<b>На экране SAFE MODE?</b> Прошивка дважды споткнулась на старте и запустилась без твоих данных. Они целы: просто выключи и включи."><b>SAFE MODE on the screen?</b> It crashed twice while starting, so it started without your data. The data is untouched: switch off and on.</p>
+                <p data-ru="<b>Чёрный экран и диск WL82 UBOOT1.00?</b> Только не форматируй. Заводскую вернёт <a href=&quot;https://github.com/Quixotic7/MvaveFM1Unbricker&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>MvaveFM1Unbricker</a>."><b>A black screen and a USB disk called WL82 UBOOT1.00?</b> Don’t format it. <a href="https://github.com/Quixotic7/MvaveFM1Unbricker" target="_blank" rel="noopener">MvaveFM1Unbricker</a> puts the official firmware back.</p>
+                <p data-ru="<b>Совсем глухо?</b> Тогда только железом: <a href=&quot;https://github.com/kurogedelic/FM-1-transporter&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>FM-1-transporter</a>."><b>Nothing at all?</b> Then it takes hardware: <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>.</p>
               </div>
             </div>
           </div>
@@ -265,7 +253,7 @@
           </div>
         </details>
         <details class="fold" id="check">
-          <summary data-ru="Какая прошивка сейчас на FM-1?">Which firmware is on my FM-1?</summary>
+          <summary data-ru="Что сейчас стоит на FM-1?">Which firmware is on my FM-1?</summary>
           <div class="fold__body">
             <div class="actions">
               <button class="btn btn--secondary" id="check-go" type="button" disabled data-ru="Спросить FM-1">Ask the FM-1</button>
@@ -282,24 +270,24 @@
   <section class="section sy-band" id="faq" aria-labelledby="faq-title">
     <div class="container container--narrow">
       <div class="section-head">
-        <p class="eyebrow sy-eyebrow" data-ru="Ярус 4 · Вопросы">Tier 4 · Questions</p>
-        <h2 class="display-2" id="faq-title" data-ru="Коротко о главном">The short answers</h2>
+        <p class="eyebrow sy-eyebrow" data-ru="Росток 4 · Вопросы">Sprout 4 · Questions</p>
+        <h2 class="display-2" id="faq-title" data-ru="Коротко и по делу">The short answers</h2>
       </div>
       <details class="fold">
-        <summary data-ru="Мои звуки и паттерны сохранятся?">Will I keep my sounds and patterns?</summary>
-        <div class="fold__body"><p data-ru="Звуки и настройки да. Паттерны из CoralFlower новый секвенсор не читает, они начнутся пустыми, но остаются в резервной копии. С заводской прошивки звуки перенести нельзя.">Sounds and settings, yes. Patterns from CoralFlower aren’t read by the new sequencer and start empty, but they stay in your backup file. Sounds from the official firmware can’t be carried over.</p></div>
+        <summary data-ru="Мои звуки и паттерны не пропадут?">Will I keep my sounds and patterns?</summary>
+        <div class="fold__body"><p data-ru="Звуки и настройки останутся. Паттерны из CoralFlower новый секвенсор не читает, так что они начнутся с нуля, но лежат в резервной копии. Звуки с заводской прошивки, увы, не перенести.">Sounds and settings, yes. Patterns from CoralFlower aren’t read by the new sequencer and start empty, but they stay in your backup file. Sounds from the official firmware can’t be carried over.</p></div>
       </details>
       <details class="fold">
         <summary data-ru="Поверх чего можно ставить?">What can I install it over?</summary>
-        <div class="fold__body"><p data-ru="Заводская прошивка M-VAVE, CoralFlower, ChoralRoot, Felucca и Melodee. Для обновления просто вернись сюда и нажми «Установить».">The official M-VAVE firmware, CoralFlower, ChoralRoot, Felucca and Melodee. To update later, come back and press Install.</p></div>
+        <div class="fold__body"><p data-ru="Поверх заводской прошивки M-VAVE, CoralFlower, ChoralRoot, Felucca и Melodee. Вышла новая версия? Просто заходи сюда и жми «Установить».">The official M-VAVE firmware, CoralFlower, ChoralRoot, Felucca and Melodee. To update later, come back and press Install.</p></div>
       </details>
       <details class="fold">
         <summary data-ru="А если что-то сломается?">What if something breaks?</summary>
-        <div class="fold__body"><p data-ru="Почти никогда. Подключи кабель и нажми «Установить» снова, а если FM-1 не находится, смотри «<a href=&quot;#dark&quot;>Устройство не найдено</a>».">Almost never. Plug the cable back in and press Install again. If the FM-1 doesn’t show up, see “<a href="#dark">Device not found</a>”.</p></div>
+        <div class="fold__body"><p data-ru="Вряд ли. Воткни кабель и жми «Установить» ещё раз, а если FM-1 не находится, загляни в «<a href=&quot;#dark&quot;>FM-1 не находится?</a>».">Almost never. Plug the cable back in and press Install again. If the FM-1 doesn’t show up, see “<a href="#dark">FM-1 not showing up?</a>”.</p></div>
       </details>
       <details class="fold">
         <summary data-ru="Сколько стоит?">What does it cost?</summary>
-        <div class="fold__body"><p data-ru="Ничего. Если понравилось, <a href=&quot;#hi&quot; data-hi>напиши мне</a>: что играешь, что сломалось, чего не хватает.">Nothing. If you like it, <a href="#hi" data-hi>say hi</a>: tell me what you play, what broke and what’s missing.</p></div>
+        <div class="fold__body"><p data-ru="Нисколько. Понравилось? <a href=&quot;#hi&quot; data-hi>Напиши мне</a>: что играешь, что сломалось, чего не хватает.">Nothing. If you like it, <a href="#hi" data-hi>say hi</a>: tell me what you play, what broke and what’s missing.</p></div>
       </details>
     </div>
   </section>
@@ -308,17 +296,17 @@
   <section class="section" id="friends" aria-labelledby="friends-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow sy-eyebrow" data-ru="Корона · Друзья">The crown · Friends</p>
-        <h2 class="display-2" id="friends-title" data-ru="Sornyak вырос на CoralFlower">Sornyak grew out of CoralFlower</h2>
+        <p class="eyebrow sy-eyebrow" data-ru="Цветёт · Друзья">In bloom · Friends</p>
+        <h2 class="display-2" id="friends-title" data-ru="Sornyak вырос из CoralFlower">Sornyak grew out of CoralFlower</h2>
       </div>
       <div class="grid grid--2 sy-friends">
         <div class="card">
-          <h3 class="card__title" data-ru="Что нового в Sornyak">What Sornyak adds</h3>
+          <h3 class="card__title" data-ru="Что добавил Sornyak">What Sornyak adds</h3>
           <ul class="sy-list">
             <li data-ru="Две ночные сцены вместо садовых растений: лосик с фонариком и сорняк.">Two night scenes instead of CoralFlower’s plants: the moose with a torch, and the Sornyak.</li>
-            <li data-ru="Секвенсор с дорожками HIGH, MID, LOW и DRUMS, у каждой свой звук; HOME как пятый, живой инструмент.">A sequencer with HIGH, MID, LOW and DRUMS tracks, each with its own sound; HOME as a fifth, live instrument.</li>
-            <li data-ru="Смена бита из драм-машины под играющим паттерном, без остановки.">Changing the beat from the rhythm machine under a playing pattern, without a stop.</li>
-            <li data-ru="Новый старт с кометой, арпеджио «Sornyak», встроенный сэмплер, визуал для проектора.">A comet at the start, the “Sornyak” arp pattern, a built-in sampler, and visuals for a projector.</li>
+            <li data-ru="Секвенсор с дорожками HIGH, MID, LOW и DRUMS, у каждой свой звук, и HOME как пятый инструмент для игры вживую.">A sequencer with HIGH, MID, LOW and DRUMS tracks, each with its own sound; HOME as a fifth, live instrument.</li>
+            <li data-ru="Бит из драм-машины меняется прямо под играющим паттерном, без остановки.">Changing the beat from the rhythm machine under a playing pattern, without a stop.</li>
+            <li data-ru="Старт с кометой, арпеджио «Sornyak», встроенный сэмплер и визуал для проектора.">A comet at the start, the “Sornyak” arp pattern, a built-in sampler, and visuals for a projector.</li>
           </ul>
         </div>
         <div class="card">
@@ -326,7 +314,7 @@
           <ul class="sy-list">
             <li data-ru="<a href=&quot;https://github.com/FicusFicusov/CoralFlower&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>CoralFlower</a> от FicusFicusov: инструмент, аккорды и библиотека звуков, на которой играет Sornyak."><a href="https://github.com/FicusFicusov/CoralFlower" target="_blank" rel="noopener">CoralFlower</a> by FicusFicusov: the instrument, the chords and the sound library Sornyak plays.</li>
             <li data-ru="<a href=&quot;https://github.com/Quixotic7/ChoralRootFM1&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>ChoralRoot FM-1</a> от Quixotic7, <a href=&quot;https://github.com/hugelton/Felucca&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Felucca</a> от Leo Kuroshita (Hügelton Instruments) и FM-движок <a href=&quot;https://github.com/keremimo/melodee&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Melodee</a> от Kerem Kilic."><a href="https://github.com/Quixotic7/ChoralRootFM1" target="_blank" rel="noopener">ChoralRoot FM-1</a> by Quixotic7, <a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener">Felucca</a> by Leo Kuroshita (Hügelton Instruments), and the FM engine of <a href="https://github.com/keremimo/melodee" target="_blank" rel="noopener">Melodee</a> by Kerem Kilic.</li>
-            <li data-ru="Лосик кивает «Смешарикам», а идея аккордов вдохновлена Orchid от Telepathic Instruments.">The moose is a nod to the Russian cartoon <i>Smeshariki</i>; the chord idea is inspired by the Telepathic Instruments Orchid.</li>
+            <li data-ru="Лосик передаёт привет «Смешарикам», роза-брюква оттуда же. Идею аккордов подсмотрели у Orchid от Telepathic Instruments.">The moose says hi to the Russian cartoon <i>Smeshariki</i>, and so does the rose-rutabaga. The chord idea is borrowed from the Telepathic Instruments Orchid.</li>
             <li data-ru="Шрифты Departure Mono, Pixelify Sans и Inter Tight (SIL OFL 1.1).">Fonts: Departure Mono, Pixelify Sans and Inter Tight (SIL OFL 1.1).</li>
           </ul>
         </div>
@@ -371,7 +359,7 @@
 <dialog id="hi" class="donate" aria-labelledby="hiTitle">
   <form method="dialog"><button class="x" aria-label="Close">&times;</button></form>
   <h2 id="hiTitle" data-ru="Привет от сорняка">Hi from the weed</h2>
-  <p data-ru="Сыграл что-то? Нашёл баг? Хочешь фичу? Пиши, лосик передаст.">Played something? Found a bug? Want a feature? Write to me, the moose will pass it on.</p>
+  <p data-ru="Сыграл что-то? Нашёл баг? Не хватает фичи? Пиши, лосик всё передаст.">Played something? Found a bug? Want a feature? Write to me, the moose will pass it on.</p>
   <a class="opt" href="https://t.me/porus_void" target="_blank" rel="noopener"><span class="glyph" aria-hidden="true">&#10148;</span><span class="tx"><span class="nm">Telegram</span><span class="ad">@porus_void</span></span><span class="go">&#8599;</span></a>
   <a class="opt" href="mailto:porus.void@gmail.com"><span class="glyph" aria-hidden="true">@</span><span class="tx"><span class="nm">Email</span><span class="ad">porus.void@gmail.com</span></span><span class="go">&#8599;</span></a>
   <a class="opt" href="https://github.com/polrus/CoralFlower/issues" target="_blank" rel="noopener"><span class="glyph" aria-hidden="true">#</span><span class="tx"><span class="nm">GitHub</span><span class="ad" data-ru="задача в репозитории">an issue in the repository</span></span><span class="go">&#8599;</span></a>
@@ -1037,7 +1025,7 @@ addEventListener("sy-lang", () => { renderPick(); if (!pick) { $("pkg-name").tex
 </script>
 <script>
 /* The page: its language (the header's RU / EN: a text's Russian in data-ru, its English what the page has; kept for
- * the next visit, a Russian browser starts in Russian), "Say hi", the growing Sornyak, every "Install on your FM-1"
+ * the next visit, a Russian browser starts in Russian), "Say hi", the vine, every "Install on your FM-1"
  * button below the first screen pressing the first one, the header's Install once that one is out of sight, and a
  * link to a folded tool or answer opening it. */
 (() => {
@@ -1075,24 +1063,35 @@ document.addEventListener("click", (e) => {
 });
 hi.addEventListener("click", (e) => { if (e.target === hi) hi.close(); });
 
-/* the Sornyak (pixels, as on the FM-1) grows with the page: the stem as far as the page is read, a tier for each section passed, the crown at
- * the end (with less motion asked for: all of it at once) */
-const svg = document.querySelector(".grow svg"), clip = svg && svg.querySelector(".grow__clip");
-if (clip) {
-  const parts = [...svg.querySelectorAll("[data-at]")];
+/* the vine: from the first section to the last buttons, as far as the page is read (with less motion asked for: all
+ * of it); a leaf at each section's head once it gets there, the rose-rutabaga at the end */
+const vine = document.querySelector(".vine"), mainEl = $("main");
+if (vine) {
+  const stemEl = vine.querySelector(".vine__stem"), endEl = vine.querySelector(".vine__end");
+  const heads = [...document.querySelectorAll("#main .section-head")].slice(0);
+  const leaves = heads.map((h, i) => { const l = document.createElement("i"); l.className = "vine__leaf" + (i % 2 ? " vine__leaf--l" : ""); vine.appendChild(l); return [l, h]; });
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let queued = false;
+  let top = 0, len = 0, queued = false;
+  const at = (el) => el.getBoundingClientRect().top - mainEl.getBoundingClientRect().top;
+  const measure = () => {
+    top = at($("what")) - 24; len = Math.max(0, at(document.querySelector(".sy-final")) - top - 40);
+    vine.style.top = top + "px";
+    for (const [l, h] of leaves) l.style.top = Math.round(at(h) - top + 4) + "px";
+    endEl.style.top = len + "px";
+  };
   const draw = () => {
     queued = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const p = still ? 1 : Math.min(1, Math.max(0.06, max > 0 ? (scrollY + innerHeight * 0.15) / max : 1));
-    clip.setAttribute("y", String(Math.round(170 - 150 * p)));   // (the stem, from the ground to the crown)
-    for (const g of parts) g.classList.toggle("is-on", p >= Number(g.dataset.at));
-    svg.classList.toggle("is-shining", p >= 0.93);
+    const reach = still ? len : Math.min(len, Math.max(0, scrollY + innerHeight * 0.7 - (mainEl.getBoundingClientRect().top + scrollY) - top));
+    stemEl.style.height = Math.round(reach) + "px";
+    for (const [l] of leaves) l.classList.toggle("is-on", reach >= parseFloat(l.style.top));
+    vine.classList.toggle("is-done", reach >= len - 2);
   };
+  const again = () => { measure(); draw(); };
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
-  addEventListener("resize", draw);
-  draw();
+  addEventListener("resize", again);
+  addEventListener("load", again);
+  if (document.fonts) document.fonts.ready.then(again);
+  again();
 }
 
 /* the install buttons, the header's Install, the folds */
