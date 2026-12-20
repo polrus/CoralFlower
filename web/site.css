@@ -674,7 +674,7 @@ h1.sy-title i:nth-child(6) { animation-delay: 0.30s; } h1.sy-title i:nth-child(7
 .sy dialog.donate h2 { color: var(--sy-jade); }
 
 /* between the sections: a row of pixel roses (web/rose.svg, 2 x) */
-.roses { height: 40px; max-width: var(--container); margin: 0 auto; background: url("rose.svg") 0 0 / 32px 40px space no-repeat; background-repeat: space no-repeat; image-rendering: pixelated; opacity: 0.85; }
+.roses { height: 48px; max-width: var(--container); margin: 0 auto; background: url("rose.svg") 0 0 / 33px 48px space no-repeat; background-repeat: space no-repeat; image-rendering: pixelated; opacity: 0.85; }
 .roses { width: calc(100% - 2 * var(--space-gutter)); }
 
 /* the Russian page: a darker, purpler night (the FM-1's own interface colours), and the moose with its torch in the
