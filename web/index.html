@@ -72,7 +72,7 @@
     <div class="container hero__grid">
       <div class="hero__pitch">
         <h1 class="sy-title" id="hero-title" tabindex="-1" aria-label="Sornyak"><i>S</i><i>o</i><i>r</i><i>n</i><i>y</i><i>a</i><i>k</i></h1>
-        <p class="hero__lead" data-ru="Твой M-VAVE&nbsp;FM-1 играет аккорды, а на экране растёт сорняк, пока ты играешь.">Your M-VAVE&nbsp;FM-1 plays chords, and a little weed grows on its screen while you play.</p>
+        <p class="hero__lead" data-ru="Твой M-VAVE&nbsp;FM-1 играет аккорды, а на экране лосик светит фонариком, пока ты играешь.">Your M-VAVE&nbsp;FM-1 plays chords, and a little weed grows on its screen while you play.</p>
         <div class="installer">
           <button class="btn btn--primary btn--lg" id="go" type="button" disabled>Install on your FM-1</button>
           <p class="installer__ver" id="ver"></p>
@@ -1045,11 +1045,15 @@ const $ = (id) => document.getElementById(id), go = $("go"), hero = $("install")
 const texts = [...document.querySelectorAll("[data-ru]")];
 for (const el of texts) el.dataset.en = el.innerHTML;
 const langBtn = $("lang");
+const heroPic = document.querySelector(".sy-device img"), heroAlt = heroPic.alt;
 const setLang = (l) => {
   root.lang = l;
   for (const el of texts) el.innerHTML = l === "ru" ? el.dataset.ru : el.dataset.en;
   langBtn.textContent = l === "ru" ? "EN" : "RU";
   document.title = l === "ru" ? "Sornyak: прошивка для аккордов на M-VAVE FM-1" : "Sornyak: chord firmware for the M-VAVE FM-1";
+  document.querySelector('meta[name="theme-color"]').content = l === "ru" ? "#140A26" : "#08112E";
+  heroPic.src = l === "ru" ? "images/site-torch.gif" : "images/site-sornyak.gif";   // (the moose with its torch in Russian)
+  heroPic.alt = l === "ru" ? "На экране FM-1 жёлтый лосик светит фонариком в звёздное небо, вокруг кружат бабочки" : heroAlt;
   try { localStorage.setItem("sy-lang", l); } catch (_) {}
   dispatchEvent(new Event("sy-lang"));
 };
