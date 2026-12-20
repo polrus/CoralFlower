@@ -4,8 +4,8 @@
      Copyright (C) 2026 ChoralRoot FM-1 contributors (a fork of Felucca)
      Copyright (C) 2026 CoralFlower contributors; Sornyak contributors -->
 <!-- Sornyak's site, its first page (/): what Sornyak is, and its installer, in English and Russian (the button in the
-     header; data-ru holds a text's Russian, the page's own text is the English). The Sornyak's stem grows down the side of the
-     page as it is read: a leaf at each section, a rose-rutabaga at the end.
+     header; data-ru holds a text's Russian, the page's own text is the English). A row of pixel roses between the
+     sections.
      The installer is ChoralRoot FM-1's (its web/index_pkg.html): the same update protocol (fm1ota.js), package checks
      (fm1pkg.js) and backup (fm1backup.js), loaded from this folder as modules. Its button is in the first screen, where
      its progress shows; every other "Install on your FM-1" button presses that one. The firmware to install: the newest
@@ -51,12 +51,6 @@
 </header>
 
 <main id="main">
-  <!-- the Sornyak's stem growing down the page as it is read: a leaf at each section, a rose-rutabaga at the end (the
-       page's script; decoration only) -->
-  <div class="vine" aria-hidden="true">
-    <div class="vine__stem"></div>
-    <div class="vine__end"><img class="vine__rose" src="rose.svg" width="64" height="80" alt=""><p class="vine__note" data-ru="Выросла роза-брюква!">You grew a rose-rutabaga!</p></div>
-  </div>
   <!-- 1 hero: what it is, one action (the installer itself) -->
   <section class="hero sy-hero" id="install" aria-labelledby="hero-title">
     <div class="container hero__grid">
@@ -100,6 +94,7 @@
     </div>
   </section>
 
+  <div class="roses" aria-hidden="true"></div>
   <!-- 2 what it does -->
   <section class="section" id="what" aria-labelledby="what-title">
     <div class="container">
@@ -116,7 +111,7 @@
         <article class="card card--feature">
           <div class="card__media"><img src="images/site-seq.png" width="480" height="480" alt="The SEQUENCER: Pattern A with its tracks High, Mid, Low and Drums" loading="lazy"></div>
           <h3 class="card__title" data-ru="Секвенсор на четыре дорожки">A four-track sequencer</h3>
-          <p class="card__text" data-ru="HIGH, MID, LOW и DRUMS, у каждой свой звук. Восемь паттернов, из них собирается песня.">HIGH, MID, LOW and DRUMS, each with its own sound. Eight patterns, and a song made of them.</p>
+          <p class="card__text" data-ru="HIGH, MID, LOW и DRUMS, у каждой свой звук. Восемь паттернов, из них собирается песня. Короче, выращиваем розу-брюкву.">HIGH, MID, LOW and DRUMS, each with its own sound. Eight patterns, and a song made of them. Basically, we’re growing a rose-rutabaga.</p>
         </article>
         <article class="card card--feature">
           <div class="card__media"><img src="images/site-rhythm.png" width="480" height="480" alt="The rhythm machine playing Break: its drums in rows of hits" loading="lazy"></div>
@@ -132,12 +127,13 @@
     </div>
   </section>
 
+  <div class="roses" aria-hidden="true"></div>
   <!-- 3 how it plays -->
   <section class="section sy-band" id="how-it-plays" aria-labelledby="plays-title">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow sy-eyebrow" data-ru="Росток 2 · Как играть">Sprout 2 · How to play</p>
-        <h2 class="display-2" id="plays-title" data-ru="Выращиваем розу-брюкву за четыре шага">Grow a rose-rutabaga in four steps</h2>
+        <h2 class="display-2" id="plays-title" data-ru="Записать трек за четыре шага">A track in four steps</h2>
       </div>
       <ol class="sy-steps">
         <li><b data-ru="Играй">Play</b><span data-ru="На HOME играй аккорды и ноты. Этот звук только твой, в запись он не попадает.">Play chords and notes on HOME. That sound is yours alone and is never recorded.</span></li>
@@ -148,6 +144,7 @@
     </div>
   </section>
 
+  <div class="roses" aria-hidden="true"></div>
   <!-- 4 install, and the tools -->
   <section class="section" id="install-how" aria-labelledby="how-title">
     <div class="container">
@@ -266,6 +263,7 @@
     </div>
   </section>
 
+  <div class="roses" aria-hidden="true"></div>
   <!-- 5 questions -->
   <section class="section sy-band" id="faq" aria-labelledby="faq-title">
     <div class="container container--narrow">
@@ -292,6 +290,7 @@
     </div>
   </section>
 
+  <div class="roses" aria-hidden="true"></div>
   <!-- 6 friends: what is Sornyak's own, and whose shoulders it stands on -->
   <section class="section" id="friends" aria-labelledby="friends-title">
     <div class="container">
@@ -314,7 +313,7 @@
           <ul class="sy-list">
             <li data-ru="<a href=&quot;https://github.com/FicusFicusov/CoralFlower&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>CoralFlower</a> от FicusFicusov: инструмент, аккорды и библиотека звуков, на которой играет Sornyak."><a href="https://github.com/FicusFicusov/CoralFlower" target="_blank" rel="noopener">CoralFlower</a> by FicusFicusov: the instrument, the chords and the sound library Sornyak plays.</li>
             <li data-ru="<a href=&quot;https://github.com/Quixotic7/ChoralRootFM1&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>ChoralRoot FM-1</a> от Quixotic7, <a href=&quot;https://github.com/hugelton/Felucca&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Felucca</a> от Leo Kuroshita (Hügelton Instruments) и FM-движок <a href=&quot;https://github.com/keremimo/melodee&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Melodee</a> от Kerem Kilic."><a href="https://github.com/Quixotic7/ChoralRootFM1" target="_blank" rel="noopener">ChoralRoot FM-1</a> by Quixotic7, <a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener">Felucca</a> by Leo Kuroshita (Hügelton Instruments), and the FM engine of <a href="https://github.com/keremimo/melodee" target="_blank" rel="noopener">Melodee</a> by Kerem Kilic.</li>
-            <li data-ru="Лосик передаёт привет «Смешарикам», роза-брюква оттуда же. Идею аккордов подсмотрели у Orchid от Telepathic Instruments.">The moose says hi to the Russian cartoon <i>Smeshariki</i>, and so does the rose-rutabaga. The chord idea is borrowed from the Telepathic Instruments Orchid.</li>
+            <li data-ru="Лосик передаёт привет «Смешарикам». Идею аккордов подсмотрели у Orchid от Telepathic Instruments.">The moose says hi to the Russian cartoon <i>Smeshariki</i>. The chord idea is borrowed from the Telepathic Instruments Orchid.</li>
             <li data-ru="Шрифты Departure Mono, Pixelify Sans и Inter Tight (SIL OFL 1.1).">Fonts: Departure Mono, Pixelify Sans and Inter Tight (SIL OFL 1.1).</li>
           </ul>
         </div>
@@ -1025,7 +1024,7 @@ addEventListener("sy-lang", () => { renderPick(); if (!pick) { $("pkg-name").tex
 </script>
 <script>
 /* The page: its language (the header's RU / EN: a text's Russian in data-ru, its English what the page has; kept for
- * the next visit, a Russian browser starts in Russian), "Say hi", the vine, every "Install on your FM-1"
+ * the next visit, a Russian browser starts in Russian), "Say hi", every "Install on your FM-1"
  * button below the first screen pressing the first one, the header's Install once that one is out of sight, and a
  * link to a folded tool or answer opening it. */
 (() => {
@@ -1062,37 +1061,6 @@ document.addEventListener("click", (e) => {
   hi.showModal ? hi.showModal() : hi.setAttribute("open", "");
 });
 hi.addEventListener("click", (e) => { if (e.target === hi) hi.close(); });
-
-/* the vine: from the first section to the last buttons, as far as the page is read (with less motion asked for: all
- * of it); a leaf at each section's head once it gets there, the rose-rutabaga at the end */
-const vine = document.querySelector(".vine"), mainEl = $("main");
-if (vine) {
-  const stemEl = vine.querySelector(".vine__stem"), endEl = vine.querySelector(".vine__end");
-  const heads = [...document.querySelectorAll("#main .section-head")].slice(0);
-  const leaves = heads.map((h, i) => { const l = document.createElement("i"); l.className = "vine__leaf" + (i % 2 ? " vine__leaf--l" : ""); vine.appendChild(l); return [l, h]; });
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let top = 0, len = 0, queued = false;
-  const at = (el) => el.getBoundingClientRect().top - mainEl.getBoundingClientRect().top;
-  const measure = () => {
-    top = at($("what")) - 24; len = Math.max(0, at(document.querySelector(".sy-final")) - top - 40);
-    vine.style.top = top + "px";
-    for (const [l, h] of leaves) l.style.top = Math.round(at(h) - top + 4) + "px";
-    endEl.style.top = len + "px";
-  };
-  const draw = () => {
-    queued = false;
-    const reach = still ? len : Math.min(len, Math.max(0, scrollY + innerHeight * 0.7 - (mainEl.getBoundingClientRect().top + scrollY) - top));
-    stemEl.style.height = Math.round(reach) + "px";
-    for (const [l] of leaves) l.classList.toggle("is-on", reach >= parseFloat(l.style.top));
-    vine.classList.toggle("is-done", reach >= len - 2);
-  };
-  const again = () => { measure(); draw(); };
-  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
-  addEventListener("resize", again);
-  addEventListener("load", again);
-  if (document.fonts) document.fonts.ready.then(again);
-  again();
-}
 
 /* the install buttons, the header's Install, the folds */
 for (const b of document.querySelectorAll("[data-install]")) b.addEventListener("click", (e) => {
