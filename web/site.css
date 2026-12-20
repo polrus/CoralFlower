@@ -674,25 +674,20 @@ h1.sy-title i:nth-child(6) { animation-delay: 0.30s; } h1.sy-title i:nth-child(7
 /* the Sornyak growing up the page's left (wide windows, beside the text), or faint behind the text (narrow ones) */
 .grow { position: fixed; left: -40px; top: calc(var(--header-h) + 8px); bottom: 0; z-index: 0; width: 160px; pointer-events: none; opacity: 0.3; }
 @media (min-width: 72rem) { .grow { z-index: 2; opacity: 1; left: max(0px, calc((100vw - 75rem) / 2 - 40px)); } }
-.grow svg { width: 100%; height: 100%; overflow: visible; }
-.grow__stem { fill: none; stroke: var(--sy-weed); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.25s linear; filter: drop-shadow(0 0 5px rgb(191 228 255 / 0.4)); }
-.grow__tier { fill: var(--sy-weed); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scaleX(0.1); transition: opacity 0.5s var(--ease-out), transform 0.6s var(--ease-out); }
+.grow svg { width: 100%; height: 100%; overflow: visible; image-rendering: pixelated; }
+.grow__tier { opacity: 0; transform-box: fill-box; transform-origin: center top; transform: scale(0.2, 0); transition: opacity 0.4s var(--ease-out), transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .grow__tier.is-on { opacity: 1; transform: none; }
-.grow__tier circle { fill: var(--sy-coral); }
-.grow__tier .grow__under { fill: #8FA3B8; }
-.grow__tier:nth-of-type(2) circle { fill: var(--sy-gold); }
-.grow__tier:nth-of-type(3) circle { fill: var(--sy-jade); }
-.grow__tier:nth-of-type(4) circle { fill: var(--sy-sky); }
-.grow__crown { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.3); transition: opacity 0.6s var(--ease-out), transform 0.8s var(--ease-out); }
+.grow__crown { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.2); transition: opacity 0.5s var(--ease-out), transform 0.7s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .grow__crown.is-on { opacity: 1; transform: none; }
-.grow__bud { fill: #fff; }
-.grow__g0 { stop-color: #FFFFFF; stop-opacity: 0.95; }
-.grow__g1 { stop-color: var(--sy-glow); stop-opacity: 0.6; }
+.grow__g0 { stop-color: #FFFFFF; stop-opacity: 0.9; }
+.grow__g1 { stop-color: var(--sy-glow); stop-opacity: 0.5; }
 .grow__g2 { stop-color: #5CC8FF; stop-opacity: 0; }
-.grow__rays { fill: rgb(47 168 232 / 0.13); opacity: 0; transform-box: view-box; transform-origin: 80px 120px; transition: opacity 1s var(--ease-out); }
-.grow__sparks { fill: var(--sy-gold); opacity: 0; transition: opacity 1s var(--ease-out); }
-.is-shining .grow__rays { opacity: 1; animation: sy-turn 24s linear infinite; }
-.is-shining .grow__sparks { opacity: 1; animation: sy-twinkle 1.6s ease-in-out infinite alternate; }
+.grow__glow, .grow__rays, .grow__sparks { opacity: 0; transition: opacity 1s var(--ease-out); }
+.grow__rays { fill: rgb(47 168 232 / 0.13); transform-box: view-box; transform-origin: 20px 20px; }
+.is-shining .grow__glow { opacity: 1; animation: sy-breathe 3.2s ease-in-out infinite alternate; }
+.is-shining .grow__rays { opacity: 1; animation: sy-turn 30s linear infinite; }
+.is-shining .grow__sparks { opacity: 1; animation: sy-twinkle 1.4s steps(3) infinite alternate; }
+@keyframes sy-breathe { from { opacity: 0.65; } to { opacity: 1; } }
 @keyframes sy-turn { to { transform: rotate(360deg); } }
 @keyframes sy-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
 @media (max-width: 39.99rem) {                   /* (a phone: a smaller name in the header; the plant at the right edge) */
