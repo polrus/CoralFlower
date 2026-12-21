@@ -547,6 +547,47 @@ static void cfx_phaser(int32_t *l, int32_t *r, uint32_t n)
     cfx_mix(l, r, CFX_PHASER, n, 256, 1);
 }
 
+/* ------------------------------------------------- the drums make room for the bass --- */
+/* The owner, 2026-12-21: with the drums playing, the bass is sometimes lost. The kick and the bass share the low end,
+ * and the FM-1's speaker plays little of it. While LOW sounds a note (a voice of part 1 not fading out), the DRUMS
+ * part (4) gives up part of its low end: a one-pole low-pass at about 150 Hz takes its low band, and the low band is
+ * brought down to CF_DUCK_G (a 60 Hz tone by about 8 dB). The kick's click and the rest of the kit stay as they were. The gain eases
+ * in over about 20 ms and back over about 150 ms, block by block, a straight line across each block: no click. Part 1
+ * may render on the second core meanwhile: only its voices' flags are read. */
+#define CF_DUCK_PART 4u                  /* (cf_seqp.c CF_PART_DRUM) */
+#define CF_DUCK_BASS 1u                  /* (LOW) */
+#define CF_DUCK_A 692                    /* the low-pass, Q15: 1 - exp(-2 pi 150 / 44100) */
+#define CF_DUCK_G 6500                   /* the low band's gain while the bass sounds, Q15 (0.2: a 60 Hz kick -8 dB) */
+#define CF_DUCK_IN 882                   /* samples to duck (20 ms) */
+#define CF_DUCK_OUT 6615                 /* samples to come back (150 ms) */
+static int32_t cfd_lp, cfd_g = 32768;
+static void cf_duck(track_t *t, int32_t *b, uint32_t n)
+{
+    uint32_t i, on = 0;
+    int32_t g0 = cfd_g, g1, dg, lp = cfd_lp;
+    if (t != &trk[CF_DUCK_PART] || !n)
+        return;
+    for (i = 0; i < NVOICE; i++)
+        on |= trk[CF_DUCK_BASS].v[i].active && trk[CF_DUCK_BASS].v[i].stage != 4u;
+    if (on)
+        g1 = g0 - (int32_t)((int64_t)(g0 - CF_DUCK_G) * (int32_t)n / CF_DUCK_IN);
+    else
+        g1 = g0 + (int32_t)((int64_t)(32768 - g0) * (int32_t)n / CF_DUCK_OUT);
+    g1 = g1 < CF_DUCK_G ? CF_DUCK_G : g1 > 32768 ? 32768 : g1;
+    if (g0 >= 32768 && g1 >= 32768) {            /* (nothing to take: the low-pass only keeps up) */
+        for (i = 0; i < n; i++)
+            lp += (int32_t)(((int64_t)(b[i] - lp) * CF_DUCK_A) >> 15);
+    } else {
+        dg = (g1 - g0) / (int32_t)n;
+        for (i = 0; i < n; i++, g0 += dg) {
+            lp += (int32_t)(((int64_t)(b[i] - lp) * CF_DUCK_A) >> 15);
+            b[i] -= (int32_t)(((int64_t)lp * (32768 - g0)) >> 15);
+        }
+    }
+    cfd_lp = lp;
+    cfd_g = g1;
+}
+
 /* fx.c's FX_MIX_HOOK: the chain, in its order, on the mixed parts */
 /* ------------------------------------------------------ the power-on sound --- */
 /* the intro's sound (cf_splash.c starts it; GLO > Display > BOOT SND), always the same: a voice of its own, not a part,

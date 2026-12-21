@@ -84,6 +84,9 @@ _Static_assert(sizeof rev_comb / 2u >= SP_LEN && sizeof rev_u.sp / 4u >= 4u * (S
  * (a little bias = even harmonics) -> tone low-pass that closes with drive ->
  * make-up gain (straight into tanh over the full band, it would sound like a
  * broken digital fuzz). State per part (track_t dist_*). */
+#ifdef FX_PART_HOOK
+static void FX_PART_HOOK(track_t *t, int32_t *b, uint32_t n);   /* a part's sound before its level (the includer's) */
+#endif
 static void track_dist(track_t *t, int32_t *b, uint32_t n)
 {
     int32_t d = t->p[P_DIST], i, g, k, mk, bias = 2400, b0;
@@ -1105,6 +1108,9 @@ static void mix_part_out(track_t *t, int32_t *b, int32_t *side, uint8_t side_on,
          * mono, the FX layer's mute fades both; the sends take the mid */
         sd = side_on && !t->p[P_SLCR] && !slicer_busy(t) ? side : 0;
         track_dist(t, b, n);
+#ifdef FX_PART_HOOK
+        FX_PART_HOOK(t, b, n);                          /* (CoralFlower: the drums make room for the bass, cf_fx.c) */
+#endif
         slicer_track(t, b, n);                          /* slicer.c: before the level, pan and sends */
 #if FELUCCA_PERFORM
         if ((pf.mute >> (t - trk)) & 1u) {

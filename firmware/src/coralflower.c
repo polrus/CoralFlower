@@ -140,6 +140,7 @@ static void cf_boot_note(void);            /* (cf_fx.c) */
                                            * than the Classic chain it replaces here) */
 static void cf_fx_chain(int32_t *l, int32_t *r, uint32_t n);
 #define FX_MIX_HOOK cf_fx_chain
+#define FX_PART_HOOK cf_duck                /* fx.c: a part's sound before its level (cf_fx.c: the drums' low end under the bass) */
 #include "fx.c"
 #undef mix_block
 #include "cf_fx.c"                        /* the effects chain (cr_fx.c's delay, reverb and chorus in it) */
