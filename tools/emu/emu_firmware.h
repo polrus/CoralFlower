@@ -105,6 +105,8 @@ static void cf_boot_note(void);    /* as coralflower.c */
 #define CLN_TRIM 4096                                 /* as coralflower.c */
 static void cf_fx_chain(int32_t *l, int32_t *r, uint32_t n);
 #define FX_MIX_HOOK cf_fx_chain
+static int32_t cf_send_of(uint32_t part, uint32_t k);   /* as coralflower.c */
+#define FX_SEND_OF(t, k) cf_send_of((uint32_t)((t) - trk), (k))
 #define FX_PART_HOOK cf_duck                          /* as coralflower.c: the drums' low end under the bass */
 #include "../../tests/hostsim.c"
 #undef mix_block

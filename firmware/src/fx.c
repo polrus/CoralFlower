@@ -1074,7 +1074,10 @@ static void mix_part_out(track_t *t, int32_t *b, int32_t *side, uint8_t side_on,
         pan = quad_pan(t, pan);                         /* eng_quad.c: QUAD's LFO -> PAN */
 #endif
         int32_t gl = 4096 - (pan > 0 ? pan * 64 : 0), gr = 4096 + (pan < 0 ? pan * 64 : 0);
-        int32_t c = t->p[P_CHOR] * 258, d = t->p[P_DLY] * 258, r = t->p[P_REV] * 258, pk = t->peak;
+#ifndef FX_SEND_OF
+#define FX_SEND_OF(t, k) ((k) == 0 ? (t)->p[P_CHOR] : (k) == 1 ? (t)->p[P_DLY] : (t)->p[P_REV])   /* 0..127 */
+#endif
+        int32_t c = FX_SEND_OF(t, 0) * 258, d = FX_SEND_OF(t, 1) * 258, r = FX_SEND_OF(t, 2) * 258, pk = t->peak;
         int32_t xmax, k[MX_N], *g = k + MX_SG, *dg = k + MX_DG;
         int sends;
         dg[0] = dg[1] = dg[2] = 0;

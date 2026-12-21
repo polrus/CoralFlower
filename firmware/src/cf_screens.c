@@ -180,6 +180,33 @@ static void draw_fx_graph(uint32_t e, int x0, int yb, int w, int h)
 
 /* FX: the chain as a row of tiles in its order (on: raised, off: dim), the sound running along it, the selected
  * effect named above and pictured below */
+/* FX > Sends: a column a part, its three sends as bars (reverb, delay, chorus), the part the knobs turn framed */
+static void draw_fx_sends(void)
+{
+    static const char *const S[3] = {"R", "D", "C"};
+    int x0 = 8, y0 = Y_VIEW + 58, cw = 42, gap = 4, h = 48;   /* (under the title and its note, as the chain's tiles) */
+    uint32_t p, k;
+    draw_title("Sends", "each track's own");
+    for (p = 0; p < 5u; p++) {
+        int x = x0 + (int)p * (cw + gap), sel = p == cu.fx_trk % 5u;
+        fb_rbox(x, y0, cw, h + 26, 2, sel ? cf_panel(2) : cf_panel(1));
+        if (sel)
+            fb_rframe(x, y0, cw, h + 26, C_ACC(1));
+        for (k = 0; k < 3u; k++) {
+            int bx = x + 5 + (int)k * 12, v = cs.send[p][k], bh = v * (h - 14) / 100;
+            fb_rect(bx, y0 + 6, 8, h - 14, FL_BG3);
+            if (bh)
+                fb_rect(bx, y0 + 6 + (h - 14) - bh, 8, bh, sel ? C_ACC(1) : FL_INK3);
+            fb_text_c(&CF_FONT_UI, bx + 4, y0 + h - 6, S[k], sel ? FL_INK : FL_INK3, 1);
+        }
+        fb_text_c(&CF_FONT_UI, x + cw / 2, y0 + h + 9, CFX_PART_NAME[p], sel ? FL_INK : FL_INK3, 1);
+    }
+    {
+        static const char *const H[4] = {"SELECT", "effects", "K1", "track"};
+        draw_hints(H, 2);
+    }
+}
+
 static void draw_fx(void)
 {
     uint32_t sel = cu.fx_pos % CFX_N, e = cs.fx.order[sel] % CFX_N, i;
@@ -188,6 +215,10 @@ static void draw_fx(void)
     flora_render(&flo, &fl_cv);
     draw_plant(Y_VIEW);
     fb_veil(0, Y_VIEW, FB_W, H_VIEW, FL_BG);   /* (the plant faint: the picture leads) */
+    if (cu.fx_pos >= CFX_N) {
+        draw_fx_sends();
+        return;
+    }
     str_cpy(sub, e == CFX_FILTER ? CFX_FTYPE[cs.fx.v[e][0] % 3u] : e == CFX_REVERB ? CFX_RTYPE[cs.fx.v[e][0] % 3u] : "",
             sizeof sub);
     if (sub[0])

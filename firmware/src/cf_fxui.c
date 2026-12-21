@@ -2,6 +2,10 @@
  * CoralFlower: the FX screen's controls (cf_fx.c runs the chain). SELECT picks an effect along the chain, ALGORITHM
  * moves it there (one place a detent), KNOB 1 turns it on (right) or off (left), KNOB 2-4 its values (the owner: On/Off
  * first; the stock FM-1 has it on KNOB 4). Every change goes to the audio side at once (cf_fx_apply) and is kept with the settings.
+ * SELECT past the chain's last effect: Sends (1.1), each part's own REVERB, DELAY and CHORUS (KNOB 1 the part, KNOB 2-4
+ * its three sends, 0..100 %): what a part sends goes into that effect whether it is on or not (cf_fx.c THE SENDS); the
+ * effect's own page sets how it sounds (the reverb's TYPE and DECAY, the delay's TIME and FEEDBACK, the chorus' RATE
+ * and DEPTH).
  * Included by cf_ui.c after its helpers. */
 
 static const char *const CFX_NAME[CFX_N] = {"Filter", "Reverb", "Delay", "Distortion", "Chorus", "Phaser"};
@@ -14,6 +18,15 @@ static const char *const CFX_FTYPE_S[3] = {"LPF", "BPF", "HPF"};   /* (a knob ce
 static const char *const CFX_RTYPE[3] = {"Room", "Hall", "Plate"};
 
 static uint32_t cfx_sel(void) { return cs.fx.order[cu.fx_pos % CFX_N] % CFX_N; }
+static int cfx_on_sends(void) { return cu.fx_pos >= CFX_N; }
+static const char *const CFX_PART_NAME[5] = {"HOME", "LOW", "MID", "HIGH", "DRUMS"};   /* (CF_PART_*) */
+static const char *const CFX_SEND_NAME[3] = {"REVERB", "DELAY", "CHORUS"};
+static void cfx_sends_apply(void)
+{
+    fm1_irq_off();
+    memcpy(cfx_snd, cs.send, sizeof cfx_snd);
+    fm1_irq_on();
+}
 static int cfx_is_on(uint32_t e) { return (int)((cs.fx.on >> e) & 1u); }
 
 /* "1004 Hz", "2.5 kHz", "12 kHz": 7 characters at most */
@@ -43,6 +56,22 @@ static void cfx_rate(char *b, uint32_t hz100)
 static void cfx_knob_info(int knob, cf_knob_t *o)
 {
     uint32_t e = cfx_sel();
+    if (cfx_on_sends()) {
+        uint32_t p = cu.fx_trk % 5u, v;
+        if (knob == 0) {
+            kfmt(o->name, 12, "TRACK");
+            kfmt(o->val, 14, CFX_PART_NAME[p]);
+            return;
+        }
+        v = cs.send[p][(knob - 1) % 3];
+        kfmt(o->name, 12, CFX_SEND_NAME[(knob - 1) % 3]);
+        if (v)
+            kint(o->val, (int)v, "%");
+        else
+            kfmt(o->val, 14, "Off");
+        o->bar = (int16_t)(v * 255u / 100u);
+        return;
+    }
     const uint8_t *v = cs.fx.v[e];
     int k = knob - 1;                            /* (KNOB 1 the switch, KNOB 2-4 the three values) */
     if (knob == 0) {
@@ -75,6 +104,16 @@ static void cfx_knob_turn(int knob, int d)
     uint32_t e = cfx_sel();
     uint8_t *v = cs.fx.v[e];
     int k = knob - 1;
+    if (cfx_on_sends()) {
+        if (knob == 0) {
+            cu.fx_trk = (uint8_t)clampi((int)(cu.fx_trk % 5u) + (d > 0 ? 1 : -1), 0, 4);
+        } else {
+            uint8_t *s = &cs.send[cu.fx_trk % 5u][k % 3];
+            *s = (uint8_t)clampi(*s + d, 0, 100);
+            cfx_sends_apply();
+        }
+        return;
+    }
     if (knob == 0)
         cs.fx.on = (uint8_t)(d > 0 ? cs.fx.on | (1u << e) : cs.fx.on & ~(1u << e));
     else if (k == 0 && (e == CFX_FILTER || e == CFX_REVERB))
@@ -89,7 +128,7 @@ static void cfx_move(int d)
 {
     int p = (int)(cu.fx_pos % CFX_N), q = clampi(p + (d > 0 ? 1 : -1), 0, CFX_N - 1);
     uint8_t t;
-    if (q == p)
+    if (cfx_on_sends() || q == p)
         return;
     t = cs.fx.order[p];
     cs.fx.order[p] = cs.fx.order[q];

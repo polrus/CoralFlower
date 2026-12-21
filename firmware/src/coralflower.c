@@ -140,6 +140,8 @@ static void cf_boot_note(void);            /* (cf_fx.c) */
                                            * than the Classic chain it replaces here) */
 static void cf_fx_chain(int32_t *l, int32_t *r, uint32_t n);
 #define FX_MIX_HOOK cf_fx_chain
+static int32_t cf_send_of(uint32_t part, uint32_t k);
+#define FX_SEND_OF(t, k) cf_send_of((uint32_t)((t) - trk), (k))   /* fx.c: a part's sends are FX > Sends' (cf_fx.c) */
 #define FX_PART_HOOK cf_duck                /* fx.c: a part's sound before its level (cf_fx.c: the drums' low end under the bass) */
 #include "fx.c"
 #undef mix_block

@@ -50,7 +50,13 @@ not Sornyak.
   whatever plays. Pressing HOME during a take ends the take and keeps it; PLAY on HOME plays the last pattern.
 - **ENV, EDIT and SAVE** work on the sound of the place you opened them from: HOME's sound from HOME, the track's sound
   in that pattern from the SEQUENCER. The top line says whose sound it is.
-- **Six effects** in an order you choose: filter, drive, chorus, phaser, delay and reverb.
+- **Six effects** in an order you choose: filter, drive, chorus, phaser, delay and reverb. They work on the whole
+  mix, and each track can also have reverb, delay and chorus of its own: in FX, turn SELECT past the last effect to
+  **Sends**. K1 picks the track (HOME, LOW, MID, HIGH or DRUMS), and K2 to K4 set how much of it goes into the reverb,
+  the delay and the chorus. A track's send works even when the effect itself is off; the effect's own page still sets
+  how it sounds (the reverb's type and decay, the delay's time and feedback). Sends are kept with the settings.
+- **The bass under the drums.** While LOW plays a note, the drums' low end dips by about 8 dB, so the kick doesn't
+  cover the bass on the FM-1's small speaker.
 - **About 60 sounds** from two synth engines, virtual analogue and FM: pads, keys, strings and basses. Many pads
   change slowly on their own. Every sound has an editor, and you can save your own.
 - **The torch** (the Top layout). A small round yellow moose sits on a hill at night and shines a torch into the

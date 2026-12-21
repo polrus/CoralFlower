@@ -566,6 +566,7 @@ static void cf_tail_take(uint32_t part)
     s->nmono = 0;
     s->mono_note = 0;
     cf_tail_part = (uint8_t)part;
+    cfx_tail_of = (uint8_t)part;                 /* (cf_fx.c: the tail sends as the part did) */
 }
 #endif
 

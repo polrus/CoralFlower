@@ -65,6 +65,8 @@ static void cf_send_config(void)                 /* the chord settings -> the au
     trk[CF_PART_MID].p[P_LEVEL] = cs.level_mid;
     trk[CF_PART_HIGH].p[P_LEVEL] = cs.level_high;
     trk[CF_PART_DRUMS].p[P_LEVEL] = cs.level_drums;
+    _Static_assert(sizeof cfx_snd == sizeof cs.send, "FX > Sends: a part's three");
+    memcpy(cfx_snd, cs.send, sizeof cfx_snd);    /* (FX > Sends: cf_fx.c) */
     cfp_cfg.cpart = sq_live_part();              /* (the keys play the sound of the track in the frame, or HOME's) */
     cfp_cfg.bass_only = 0;
     fm1_irq_on();
@@ -684,7 +686,7 @@ static void ui_select(int d)                     /* SELECT: the bass sound, or a
         return;
     }
     if (cu.scr == SCR_FX) {                      /* FX: the effect along the chain */
-        cu.fx_pos = (uint8_t)clampi(cu.fx_pos + d, 0, CFX_N - 1);
+        cu.fx_pos = (uint8_t)clampi(cu.fx_pos + d, 0, CFX_N);   /* (past the chain's last: Sends) */
         return;
     }
     if (screen_pages(cu.scr) > 1u) {

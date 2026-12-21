@@ -107,6 +107,11 @@ typedef struct {
                                   * cf_sequi.c sq_home_poll): CF_RESUME_ON | pattern 0..7, or CF_RESUME_ON |
                                   * CF_RESUME_SONG | the block the song's frame is on; 0 none. In what was the record's
                                   * padding byte: its size stays, 0.4.1 reads it */
+    uint8_t send[5][3];          /* FX > Sends (1.1, the owner, 2026-12-21: reverb and delay on one track): each part's
+                                  * (CF_PART_*: HOME, LOW, MID, HIGH, DRUMS) REVERB, DELAY and CHORUS send, 0..100 %.
+                                  * Past 1.0's record: a 1.0 record reads them as 0 (no sends), 1.0 itself ignores a
+                                  * longer record (a downgrade loses the settings) */
+    uint8_t rsv_send;            /* (the record's padding) */
 } cf_set_t;
 #define CF_RESUME_ON 0x80u
 #define CF_RESUME_SONG 0x40u
@@ -167,6 +172,8 @@ static void cs_defaults(cf_set_t *s)
     s->ch_drums = 9;                             /* (channel 10: General MIDI's drums) */
     s->seq_hint = CF_SET_08;
     s->resume = 0;
+    __builtin_memset(s->send, 0, sizeof s->send);   /* (FX > Sends: none) */
+    s->rsv_send = 0;
 }
 
 /* --------------------------------------------------------- the UI's own --- */
@@ -177,7 +184,8 @@ typedef struct {
     uint8_t edit_sec;            /* EDIT: the section (OP1..OP6, PIT, GLO) */
     uint8_t edit_part;           /* EDIT: the part whose sound is edited (cf_sound.c CF_PART_*: HOME, LOW, MID, HIGH) */
     uint8_t env_tgt;             /* (ENV's target before 0.8: unused, ENV edits the part in hand, env_part) */
-    uint8_t fx_pos;              /* FX: the selected place in the chain */
+    uint8_t fx_pos;              /* FX: the selected place in the chain; CFX_N: Sends, after its last */
+    uint8_t fx_trk;              /* FX > Sends: the part whose sends the knobs turn (CF_PART_*) */
     uint8_t arp_on;              /* the arpeggiator plays (K1 on the ARP page; since 0.5 as it was at the power-off:
                                   * cs.arp_keep) */
     uint8_t save_new;            /* SAVE: as a new sound (else over itself) */

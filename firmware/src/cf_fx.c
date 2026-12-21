@@ -275,7 +275,66 @@ static void cfx_mix(int32_t *l, int32_t *r, uint32_t e, uint32_t n, int32_t boos
     }
 }
 
-/* the bus in mono for the send-style effects (feed 0: silence, the effect's tail only) and the wet buffers cleared */
+/* THE SENDS (1.1, the owner, 2026-12-21: "put some effects, for example reverb, on the one track"). The delay, the
+ * reverb and the chorus each take two things in: the bus in mono when the effect is on (the chain as before, what
+ * the effects before it in the chain made of it), and each part's own send to it (FX > Sends: fx.c sums the parts'
+ * dry sound at their level into send_d, send_r, send_c). One effect for both, so one return: the wet comes back at
+ * CFX_RET (x the effect's boost), the bus goes in at MIX / CFX_RET, which gives the wet MIX as before, and a part's
+ * send at 100 % gives that part the wet MIX 100 gives the whole bus. The dry stays 1 - MIX / 2, as before; a part's
+ * send leaves its dry as it is. (At 1.0 nothing goes in louder than before: the reverb's tank keeps its headroom) */
+#define CFX_RET 32768                            /* Q15: 1.0 */
+static uint8_t cfx_snd[NPART][3];                /* each part's sends as the ISR uses them (cf_ui.c cf_send_config):
+                                                  * REVERB, DELAY, CHORUS, 0..100 */
+static uint8_t cfx_tail_of = 0xFFu;              /* the part whose sound the tail plays (cf_sound.c cf_tail_take) */
+/* fx.c FX_SEND_OF: part's send k (0 chorus, 1 delay, 2 reverb: fx.c's buses), 0..127 */
+static int32_t cf_send_of(uint32_t part, uint32_t k)
+{
+    static const uint8_t K[3] = {2u, 1u, 0u};    /* (fx.c's order -> FX > Sends') */
+    if (part >= NPART)
+        part = cfx_tail_of;                      /* (the tail rings with the sends of the part it came from) */
+    if (part >= NPART || k > 2u)
+        return 0;
+    return (int32_t)cfx_snd[part][K[k]] * 127 / 100;
+}
+
+/* effect e's MIX, eased a block at a time (Q15) */
+static int32_t cfx_w(uint32_t e)
+{
+    int32_t w = cfx.wg[e];
+    if (w != cfx.wt[e])
+        cfx.wg[e] = w = w + (cfx.wt[e] - w) / 8 + (cfx.wt[e] > w ? 1 : cfx.wt[e] < w ? -1 : 0);
+    return w;
+}
+
+/* what goes into a send-style effect: the bus in mono at w / CFX_RET when it is on (feed), the parts' sends (snd:
+ * fx.c's bus for it); the wet buffers cleared. 0: nothing goes in */
+static int32_t cfx_feed(const int32_t *l, const int32_t *r, const int32_t *snd, uint32_t n, int feed, int32_t w)
+{
+    int32_t any = 0, k = feed ? (int32_t)(((int64_t)w << 15) / CFX_RET) : 0;   /* (Q15, up to 2.0) */
+    uint32_t i;
+    for (i = 0; i < n; i++) {
+        int32_t m = snd[i];
+        if (k)
+            m += CFX_MUL((l[i] + r[i]) >> 1, k, 15);
+        cfx.m[i] = m;
+        any |= m;
+        cfx.wl[i] = cfx.wr[i] = 0;
+    }
+    return any;
+}
+
+/* the wet back: dry x (1 - w / 2) + wet x CFX_RET x boost (blend: half of it, as the chorus mixes) */
+static void cfx_ret(int32_t *l, int32_t *r, uint32_t n, int32_t w, int32_t boost_q8, int blend)
+{
+    int32_t dg = 32768 - w / 2, wg = CFX_MUL(blend ? CFX_RET / 2 : CFX_RET, boost_q8, 8);
+    uint32_t i;
+    for (i = 0; i < n; i++) {
+        l[i] = (int32_t)(((int64_t)l[i] * dg + (int64_t)cfx.wl[i] * wg) >> 15);
+        r[i] = (int32_t)(((int64_t)r[i] * dg + (int64_t)cfx.wr[i] * wg) >> 15);
+    }
+}
+
+/* the bus in mono for the phaser's blend (the same mix as before) and the wet buffers cleared */
 static int32_t cfx_send(const int32_t *l, const int32_t *r, uint32_t n, int feed)
 {
     int32_t any = 0;
@@ -318,7 +377,8 @@ static void cfx_xf_prepare(void)
 
 static void cfx_delay(int32_t *l, int32_t *r, uint32_t n, int feed)
 {
-    if (!cfx_send(l, r, n, feed) && !xf.d_live)
+    int32_t w = cfx_w(CFX_DELAY);
+    if (!cfx_feed(l, r, send_d, n, feed, w) && !xf.d_live)
         return;
     xf.d_ph[0] += (uint32_t)(((uint64_t)330u << 32) * CTL / (1000u * FS));   /* the wow (xf_block's) */
     xf.d_ph[1] += (uint32_t)(((uint64_t)3100u << 32) * CTL / (1000u * FS));
@@ -326,7 +386,7 @@ static void cfx_delay(int32_t *l, int32_t *r, uint32_t n, int feed)
     XF_CALL(xd_run)(cfx.m, cfx.wl, cfx.wr, n, XF_IN);
     if (!xf.d_live)
         xf.d_lp[0] = xf.d_lp[1] = xf.d_hp[0] = xf.d_hp[1] = 0;
-    cfx_mix(l, r, CFX_DELAY, n, 768, 0);
+    cfx_ret(l, r, n, w, 768, 0);
 }
 
 /* ---- the reverb: Dattorro's plate (J. Dattorro, "Effect Design, Part 1: Reverberator and Other Filters", JAES
@@ -492,16 +552,16 @@ static void cv_run(const int32_t *in, int32_t *ol, int32_t *orr, uint32_t nh, in
 
 static void cfx_reverb(int32_t *l, int32_t *r, uint32_t n, int feed)
 {
-    int32_t *hr = xf.t[1], *ol = xf.t[2], *orr = xf.t[3], any;
+    int32_t *hr = xf.t[1], *ol = xf.t[2], *orr = xf.t[3], any, w = cfx_w(CFX_REVERB);
     uint32_t i, nh = n >> 1;
-    int fed = cfx_send(l, r, n, feed);
+    int fed = cfx_feed(l, r, send_r, n, feed, w) != 0;
     if (!cv.ready)
         cv_coefs(1, 45);
     if (!fed && cv.idle > 15u * 22050u && !xf.up_live)
         return;                                   /* 15 s of nothing in: the tail is gone, nothing runs */
     XF_CALL(xf_down)(&xf.dn[1], cfx.m, hr, n);
     /* (switched off: the tail rings out, but in a second or two even at DECAY 100, where it would never end) */
-    cv_run(hr, ol, orr, nh, feed || cv.dec < 16000 ? cv.dec : 16000);
+    cv_run(hr, ol, orr, nh, fed || cv.dec < 16000 ? cv.dec : 16000);   /* (a part's send: its own tail, full) */
     for (i = 0, any = 0; i < nh; i++)
         any |= ol[i] | orr[i];
     if (any)
@@ -510,14 +570,16 @@ static void cfx_reverb(int32_t *l, int32_t *r, uint32_t n, int feed)
         xf.up_live = xf.up_live > nh ? xf.up_live - nh : 0u;
     XF_CALL(xf_up)(&xf.up[0], ol, cfx.wl, nh);
     XF_CALL(xf_up)(&xf.up[1], orr, cfx.wr, nh);
-    cfx_mix(l, r, CFX_REVERB, n, 256, 0);
+    cfx_ret(l, r, n, w, 256, 0);
 }
 
-static void cfx_chorus(int32_t *l, int32_t *r, uint32_t n)
+static void cfx_chorus(int32_t *l, int32_t *r, uint32_t n, int feed)
 {
-    cfx_send(l, r, n, 1);
+    int32_t w = cfx_w(CFX_CHORUS);
+    if (!cfx_feed(l, r, send_c, n, feed, w) && !feed)
+        return;                                  /* (off and no part sends: nothing runs, as before) */
     xc_block(cfx.m, cfx.wl, cfx.wr, n);
-    cfx_mix(l, r, CFX_CHORUS, n, 256, 1);
+    cfx_ret(l, r, n, feed ? w : 0, 256, 1);      /* (off: the dry as it is) */
 }
 
 static void cfx_phaser(int32_t *l, int32_t *r, uint32_t n)
@@ -794,7 +856,7 @@ static void cf_fx_chain(int32_t *l, int32_t *r, uint32_t n)
         switch (e) {
         case CFX_FILTER: if (on) cfx_filter(l, r, n); break;
         case CFX_DIST: if (on) cfx_dist(l, r, n); break;
-        case CFX_CHORUS: if (on) cfx_chorus(l, r, n); break;
+        case CFX_CHORUS: cfx_chorus(l, r, n, on); break;
         case CFX_PHASER: if (on) cfx_phaser(l, r, n); break;
         case CFX_DELAY: cfx_delay(l, r, n, on); break;   /* (off: no new sound in, the tail rings out) */
         case CFX_REVERB: cfx_reverb(l, r, n, on); break;
